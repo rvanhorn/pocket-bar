@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Tag this version and publish it
+        type: boolean
+        default: false
   push:
     tags: ['v*.*.*']
 
@@ -13,25 +18,29 @@ env:
 
 jobs:
   rehearse:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.ref_type == 'branch'
     runs-on: xcode-27
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps: &release-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check the version and extract release notes
+        id: version
         run: |
           version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "v$version"
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir -p .build/archive
           make notes > ".build/archive/PocketBar-$version-arm64.md"
           make github-notes > .build/archive/github-notes.md
           cat .build/archive/github-notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Check the build number against the live feed
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag' || inputs.publish
         shell: bash
         run: |
           feed=$(plutil -extract SUFeedURL raw Info.plist)
@@ -46,8 +55,9 @@ jobs:
           name: pocket-bar
           path: .build/archive/
           if-no-files-found: error
+          overwrite: true
       - name: Sign the archive and update feed
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
@@ -56,7 +66,7 @@ jobs:
             --ed-key-file - --maximum-deltas 0 --embed-release-notes \
             --download-url-prefix "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/" .build/archive
       - name: Verify the feed and publish both assets
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         working-directory: .build/archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,8 +79,28 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Pocket Bar $version" \
             --notes-file github-notes.md "$archive.zip" appcast.xml
 
+  tag:
+    if: inputs.publish && github.ref_type == 'branch'
+    needs: rehearse
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      # Only a run on a tag can read the signing key, so publishing continues in a second run.
+      - name: Tag the tested commit and start its release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.rehearse.outputs.version }}
+        run: |
+          object=$(gh api "repos/$GH_REPO/git/tags" -f tag="v$VERSION" -f message="Pocket Bar $VERSION" \
+            -f object="$GITHUB_SHA" -f type=commit --jq .sha)
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$object"
+          gh workflow run release.yml --ref "v$VERSION"
+
   publish:
-    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    if: github.ref_type == 'tag' && !github.event.deleted
     runs-on: xcode-27
     environment: release
     concurrency: pocket-bar-release
