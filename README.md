@@ -44,11 +44,13 @@ To keep the app outside the build folder, quit Pocket Bar and copy `.build/Pocke
 
 ## Update an installed copy
 
-**Upgrading from 1.0.0 requires one manual update.** Download the ZIP from the [1.1.0 release](https://github.com/rvanhorn/pocket-bar/releases/tag/v1.1.0) and unzip it. Quit Pocket Bar and replace the app in the same folder. Reopen it and confirm **Settings › About** shows **1.1.0 (3)**.
+**Upgrading from 1.0.0 requires one manual update.** Download the ZIP from the [latest release](https://github.com/rvanhorn/pocket-bar/releases/latest) and unzip it. Quit Pocket Bar and replace the app in the same folder. Reopen it and confirm **Settings › About** shows the version you downloaded.
 
 **Starting with 1.1.0**, right-click the pocket icon and choose **Check for Updates…**. Pocket Bar reads the signed update list from the latest stable GitHub release and verifies the download before unpacking it. Sparkle asks about automatic checks on the second launch unless you already chose a setting.
 
-Right-click the icon and open **Automatic Updates** to change that choice.
+In 1.1.1 or later, you can also choose **Check for Updates…** in **Settings › About**. Turn on **Automatic Updates** for notifications, then enable **Download and Install Automatically** if you want Pocket Bar to install updates when you quit. Turn off **Automatic Updates** to check manually.
+
+The same choices appear when you right-click the icon and open **Automatic Updates**.
 
 - **Off** leaves checks to you.
 - **Check Only** tells you when a new version is available. Right-click the pocket icon and choose **Update to** followed by the version to bring the update window forward.

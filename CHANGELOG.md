@@ -2,10 +2,21 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-25
+
+You can now check for updates and choose how Pocket Bar installs them in **Settings › About**.
+
+**Upgrading from 1.0.0?** [Install this update manually](https://github.com/rvanhorn/pocket-bar/blob/v1.1.1/README.md#update-an-installed-copy). Your pins and settings carry over.
+
+### Added
+
+- Choose **Check for Updates…** in About to check now, even when **Automatic Updates** is off.
+- Turn on **Automatic Updates** for notifications. Turn on **Download and Install Automatically** to install updates when you quit.
+
 ### Changed
 
 - Pocket Bar has a new pocket and chevron icon in Applications and **Settings › About**.
-- **Settings › About** now shows the version without the build number.
+- About shows the version and build date beside a tray illustration. The build number is hidden.
 
 ## [1.1.0] - 2026-12-24
 
@@ -29,6 +40,7 @@ Pocket Bar can now check for updates and install them when you quit.
 - Connect to Control Center to see hidden icons and keep their shortcuts pinned until you restore the icons.
 - Import Foldbar settings on first launch if you have no existing Pocket Bar settings.
 
-[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/rvanhorn/pocket-bar/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rvanhorn/pocket-bar/releases/tag/v1.0.0
