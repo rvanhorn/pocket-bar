@@ -17,13 +17,15 @@ Review both lists and add missing user-visible changes to [Unreleased](../CHANGE
 
 ## Publish from GitHub Actions
 
-Choose **Actions › Release › Run workflow** on the reviewed branch, check **Tag this version and publish it**, and run it. **This publishes a stable release automatically.** The first run checks the build number against the live feed, then builds and tests the app. If that passes, it creates the annotated tag, `v` followed by the version in `Info.plist`, and starts a second run on the tag. The second run builds and tests again, signs the ZIP and feed, and publishes both assets with the release notes.
+Choose **Actions › Release › Run workflow** on `main`, check **Tag this version and publish it**, and run it. **This publishes a stable release automatically.** One GitHub-hosted Mac checks that the version is new, builds and tests the app, and signs the ZIP and feed. It then creates the release with its notes and both files. GitHub creates the tag, `v` followed by the version in `Info.plist`, at that moment, so a failed build leaves no tag. The run ends by downloading both files and comparing them with the build.
+
+The run’s summary page shows the release notes, the ZIP’s size and checksum, and the time each step took, including the wait for a Mac.
 
 Pushing the same tag by hand also publishes. If a tag exists but its release does not, run the workflow again and select the tag instead of a branch.
 
-If GitHub cannot assign a Mac, [Retry an Unassigned Release](../.github/workflows/retry-release.yml) retries the unstarted job once. It covers the first run and tags pushed by hand. GitHub does not let it watch the second run, which another workflow started. For that run, or if capacity is still unavailable, rerun the failed job in GitHub Actions when capacity returns. Keep signing on GitHub. Do not use the local Keychain as a fallback.
+If GitHub cannot assign a Mac, [Retry an Unassigned Release](../.github/workflows/retry-release.yml) retries the unstarted job once. If capacity is still unavailable, rerun the failed job in GitHub Actions when capacity returns. Keep signing on GitHub. Do not use the local Keychain as a fallback.
 
-Only the signing step uses `SPARKLE_PRIVATE_KEY` in the GitHub `release` environment. Keep that environment restricted to tags matching `v*.*.*`. Keep a separate backup of the key from the login Keychain account `local.pocketbar.PocketBar`. Losing it can force users to reinstall manually. Sparkle signatures verify updates. The app itself is ad hoc signed and has no Apple notarization.
+Only the signing step uses `SPARKLE_PRIVATE_KEY` in the GitHub `release` environment. Keep that environment restricted to `main` and tags matching `v*.*.*`. Keep a separate backup of the key from the login Keychain account `local.pocketbar.PocketBar`. Losing it can force users to reinstall manually. Sparkle signatures verify updates. The app itself is ad hoc signed and has no Apple notarization.
 
 ## Verify the release
 

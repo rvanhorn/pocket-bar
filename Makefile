@@ -3,7 +3,7 @@ SPARKLE = .build/artifacts/sparkle/Sparkle
 VERSION = $(shell plutil -extract CFBundleShortVersionString raw Info.plist)
 DIST = .build/archive
 
-.PHONY: app check archive draft-notes notes github-notes
+.PHONY: app lint test verify check archive zip draft-notes notes github-notes
 app:
 	swift build -c release --product PocketBar -Xswiftc -warnings-as-errors -Xlinker -rpath -Xlinker @executable_path/../Frameworks
 	mkdir -p "$(APP)"/Contents/MacOS "$(APP)"/Contents/Resources
@@ -15,13 +15,21 @@ app:
 	cp $(SPARKLE)/LICENSE "$(APP)"/Contents/Resources/Sparkle-LICENSE.txt
 	codesign --force --sign - "$(APP)"
 
-check: app
+lint:
 	swift format lint --strict --recursive Package.swift Sources Tests
+
+test:
 	swift test
+
+verify:
 	plutil -lint "$(APP)"/Contents/Info.plist
 	codesign --verify --deep --strict --verbose "$(APP)"
 
-archive: check
+check: app lint test verify
+
+archive: check zip
+
+zip:
 	lipo -verify_arch arm64 "$(APP)"/Contents/MacOS/PocketBar
 	mkdir -p "$(DIST)"
 	ditto -c -k --norsrc --keepParent "$(APP)" "$(DIST)/PocketBar-$(VERSION)-arm64.zip"

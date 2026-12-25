@@ -26,8 +26,13 @@ jobs:
           job=$(gh api "$repo/actions/runs/$RUN_ID/attempts/1/jobs" --jq '
             .jobs[] | select(.conclusion == "cancelled"
               and .runner_id == 0 and (.steps | length == 0)) | .id')
-          if [[ -z "$job" ]]; then exit 0; fi
+          if [[ -z "$job" ]]; then
+            echo "Run $RUN_ID got a Mac and then failed, so it needs a fix, not a retry."
+            exit 0
+          fi
           reason=$(gh api "$repo/check-runs/$job/annotations" --jq '.[].message')
+          echo "Job $job never started. GitHub's reason: $reason"
           if [[ "$reason" == *"not acquired by Runner of type hosted"* ]]; then
             gh api --method POST "$repo/actions/jobs/$job/rerun"
+            echo "Started job $job again."
           fi

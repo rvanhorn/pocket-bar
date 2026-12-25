@@ -13,97 +13,206 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+  PUBLISH: ${{ github.ref_type == 'tag' || inputs.publish }}
 
 jobs:
   rehearse:
-    if: github.ref_type == 'branch'
+    if: github.ref_type == 'branch' && !inputs.publish
     runs-on: xcode-27
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps: &release-steps
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check the version and extract release notes
-        id: version
+
+      - name: Show the commit, Mac and tools
+        run: |
+          echo "Publishing: $PUBLISH"
+          git log -1 --format='Commit: %H%nSubject: %s'
+          echo "Ref: $GITHUB_REF"
+          echo "Mac: macOS $(sw_vers -productVersion), $(sysctl -n hw.ncpu) cores, $(uname -m)"
+          xcodebuild -version
+          swift --version
+          gh --version
+
+      - name: Check the version and write the release notes
         run: |
           version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            test "$GITHUB_REF_NAME" = "v$version"
+          build=$(plutil -extract CFBundleVersion raw Info.plist)
+          echo "Info.plist: version $version, build $build"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version $version in Info.plist is not in the form 1.2.3."
+            exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Info.plist."
+            exit 1
+          fi
+          {
+            echo "VERSION=$version"
+            echo "BUILD=$build"
+            echo "TAG=v$version"
+            echo "ARCHIVE=PocketBar-$version-arm64"
+          } >> "$GITHUB_ENV"
           mkdir -p .build/archive
           make notes > ".build/archive/PocketBar-$version-arm64.md"
           make github-notes > .build/archive/github-notes.md
-          cat .build/archive/github-notes.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Check the build number against the live feed
-        if: github.ref_type == 'tag' || inputs.publish
-        shell: bash
+          echo "Notes for the GitHub release:"
+          cat .build/archive/github-notes.md
+          { echo "## Pocket Bar $version, build $build"; echo; cat .build/archive/github-notes.md; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check that this version is new
+        if: env.PUBLISH == 'true'
         run: |
           feed=$(plutil -extract SUFeedURL raw Info.plist)
-          previous=$(curl -fsSL "$feed" | xmllint --xpath 'string(/rss/channel/item[1]/*[local-name()="version"])' -)
-          test "$(plutil -extract CFBundleVersion raw Info.plist)" -gt "$previous"
-      - name: Build, check and archive Pocket Bar
+          live=$(curl -fsSL "$feed" | xmllint --xpath 'string(/rss/channel/item[1]/*[local-name()="version"])' -)
+          echo "Live feed: $feed"
+          echo "Live build: $live"
+          echo "This build: $BUILD"
+          if ! test "$BUILD" -gt "$live"; then
+            echo "::error::Build $BUILD must be higher than the live build $live. Raise CFBundleVersion in Info.plist."
+            exit 1
+          fi
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            existing=$(git ls-remote origin "refs/tags/$TAG")
+            if [[ -n "$existing" ]]; then
+              echo "::error::Tag $TAG already exists. Raise the version, or run this workflow on the tag."
+              exit 1
+            fi
+            echo "Tag $TAG is free."
+          fi
+
+      - name: Fetch Sparkle
         run: |
           swift package resolve --force-resolved-versions
-          make archive
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          swift package show-dependencies
+
+      - name: Build the app
+        run: make app
+
+      - name: Check the Swift formatting
+        run: |
+          make lint
+          echo "Formatting passed for $(git ls-files '*.swift' | wc -l | xargs) Swift files."
+
+      - name: Run the tests
+        run: make test
+
+      - name: Verify the app and create the ZIP
+        run: |
+          make verify zip
+          codesign --display --verbose=2 '.build/Pocket Bar.app' 2>&1
+          cd .build/archive
+          {
+            echo
+            echo "| Build | Detail |"
+            echo "| --- | --- |"
+            echo "| Commit | \`$(git rev-parse HEAD)\` |"
+            echo "| ZIP | \`$ARCHIVE.zip\` |"
+            echo "| Size | $(stat -f %z "$ARCHIVE.zip") bytes |"
+            echo "| SHA-256 | \`$(shasum -a 256 "$ARCHIVE.zip" | cut -d ' ' -f 1)\` |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the ZIP and notes to this run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pocket-bar
           path: .build/archive/
           if-no-files-found: error
           overwrite: true
-      - name: Sign the archive and update feed
-        if: github.ref_type == 'tag'
+
+      - name: Sign the ZIP and update feed
+        if: env.PUBLISH == 'true'
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
-          test -n "$SPARKLE_PRIVATE_KEY"
+          if [[ -z "$SPARKLE_PRIVATE_KEY" ]]; then
+            echo "::error::The release environment did not supply SPARKLE_PRIVATE_KEY."
+            exit 1
+          fi
           printf '%s\n' "$SPARKLE_PRIVATE_KEY" | .build/artifacts/sparkle/Sparkle/bin/generate_appcast \
             --ed-key-file - --maximum-deltas 0 --embed-release-notes \
-            --download-url-prefix "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/" .build/archive
-      - name: Verify the feed and publish both assets
-        if: github.ref_type == 'tag'
+            --download-url-prefix "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/" .build/archive
+
+      - name: Verify the signed update feed
+        if: env.PUBLISH == 'true'
+        working-directory: .build/archive
+        run: |
+          cat appcast.xml
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$ARCHIVE.zip"
+          grep -q '<!-- sparkle-signatures:' appcast.xml
+          xmllint --xpath "/rss/channel/item/enclosure[@url='$url']/@*[local-name()='edSignature' and string-length(.) > 0]" appcast.xml
+          echo "The feed is signed and points to $url"
+
+      - name: Create the tag and release with both files
+        if: env.PUBLISH == 'true'
         working-directory: .build/archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=${GITHUB_REF_NAME#v}
-          archive="PocketBar-$version-arm64"
-          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$archive.zip"
-          grep -q '<!-- sparkle-signatures:' appcast.xml
-          xmllint --xpath "/rss/channel/item/enclosure[@url='$url']/@*[local-name()='edSignature' and string-length(.) > 0]" appcast.xml
-          gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Pocket Bar $version" \
-            --notes-file github-notes.md "$archive.zip" appcast.xml
+          # On a branch, GitHub creates the tag only when the release and both files are ready.
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            source=--verify-tag
+          else
+            source="--target=$(git rev-parse HEAD)"
+          fi
+          echo "Creating $TAG with $source, $ARCHIVE.zip and appcast.xml"
+          gh release create "$TAG" "$source" --latest --title "Pocket Bar $VERSION" \
+            --notes-file github-notes.md "$ARCHIVE.zip" appcast.xml
 
-  tag:
-    if: inputs.publish && github.ref_type == 'branch'
-    needs: rehearse
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: write
-    steps:
-      # Only a run on a tag can read the signing key, so publishing continues in a second run.
-      - name: Tag the tested commit and start its release
+      - name: Verify the published tag, release and files
+        if: env.PUBLISH == 'true'
+        working-directory: .build/archive
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.rehearse.outputs.version }}
         run: |
-          object=$(gh api "repos/$GH_REPO/git/tags" -f tag="v$VERSION" -f message="Pocket Bar $VERSION" \
-            -f object="$GITHUB_SHA" -f type=commit --jq .sha)
-          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$object"
-          gh workflow run release.yml --ref "v$VERSION"
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          echo "Tag $TAG points to $commit"
+          test "$commit" = "$(git rev-parse HEAD)"
+          gh release download "$TAG" --dir "$RUNNER_TEMP/published"
+          cmp "$ARCHIVE.zip" "$RUNNER_TEMP/published/$ARCHIVE.zip"
+          cmp appcast.xml "$RUNNER_TEMP/published/appcast.xml"
+          echo "Both downloads match the files built in this run."
+          gh release view "$TAG" --json url,assets \
+            --jq '"\nPublished: \(.url)\n", (.assets[] | "- \(.name), \(.size) bytes")' | tee -a "$GITHUB_STEP_SUMMARY"
 
   publish:
-    if: github.ref_type == 'tag' && !github.event.deleted
+    if: (github.ref_type == 'tag' && !github.event.deleted) || inputs.publish
     runs-on: xcode-27
     environment: release
     concurrency: pocket-bar-release
     permissions:
       contents: write
     steps: *release-steps
+
+  timings:
+    if: ${{ !cancelled() && !github.event.deleted }}
+    needs: [rehearse, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Show how long each step took
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" | jq -r '
+            def took($from; $to):
+              if $from and $to then
+                (($to | fromdate) - ($from | fromdate)) as $s
+                | if $s < 1 then "under 1s" elif $s < 60 then "\($s)s" else "\($s / 60 | floor)m \($s % 60)s" end
+              else "" end;
+            .jobs[] | select(.name != "timings" and .conclusion != "skipped")
+            | "## Time for each step: \(.name)", "",
+              "| Step | Result | Time |", "| --- | --- | ---: |",
+              "| Wait for a Mac | | \(took(.created_at; .started_at)) |",
+              (.steps[] | "| \(.name) | \(.conclusion) | \(if .conclusion == "skipped" then "" else took(.started_at; .completed_at) end) |"),
+              "| **All work on the Mac** | **\(.conclusion)** | **\(took(.started_at; .completed_at))** |",
+              "| **Total with the wait** | | **\(took(.created_at; .completed_at))** |"
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
