@@ -20,9 +20,18 @@ struct TrayView: View {
     let columns = min(apps.count + 1, columnLimit)
     let rows = apps.count / columns + 1
     let pitch = model.pitch
-    let icons = icons(for: apps, columns: columns)
+    let highlighted = interaction.highlighted.map { min($0, apps.count) }
+    let icons = icons(for: apps, columns: columns, highlighted: highlighted)
     Group {
-      if rows > maxRows { ScrollView { icons } } else { icons }
+      if rows > maxRows {
+        ScrollViewReader { proxy in
+          ScrollView { icons }.onChange(of: highlighted) { _, slot in
+            if let slot { proxy.scrollTo(slot < apps.count ? apps[slot].id : "add") }
+          }
+        }
+      } else {
+        icons
+      }
     }
     .frame(width: CGFloat(columns) * pitch, height: CGFloat(min(rows, maxRows)) * pitch)
     .padding(10)
@@ -50,7 +59,15 @@ struct TrayView: View {
     .onChange(of: apps.count) { resize() }
   }
 
-  private func icons(for apps: [AppItem], columns: Int) -> some View {
+  @ViewBuilder private func highlight(_ shown: Bool) -> some View {
+    if shown {
+      RoundedRectangle(cornerRadius: 12).fill(Color.accentColor.opacity(0.24))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 2))
+        .padding(1)
+    }
+  }
+
+  private func icons(for apps: [AppItem], columns: Int, highlighted: Int?) -> some View {
     let pitch = model.pitch
     let grid = TrayGrid(columns: columns, count: apps.count, pitch: pitch)
     return LazyVGrid(
@@ -70,7 +87,8 @@ struct TrayView: View {
           Image(nsImage: model.usesMonochromeIcons ? app.icons.monochrome : app.icon)
             .resizable().frame(width: model.iconSize, height: model.iconSize)
             .opacity(app.isRunning ? 1 : 0.55)
-            .frame(width: pitch, height: pitch).contentShape(Rectangle())
+            .frame(width: pitch, height: pitch).background { highlight(slot == highlighted) }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(actionName)
@@ -119,15 +137,20 @@ struct TrayView: View {
             RoundedRectangle(cornerRadius: 8).stroke(
               .secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1.4, dash: [3, 3]))
           )
-          .frame(width: pitch, height: pitch)
+          .frame(width: pitch, height: pitch).background { highlight(highlighted == apps.count) }
           .contentShape(Rectangle())
-      }.buttonStyle(.plain).help("Choose apps").accessibilityLabel("Choose apps")
+      }.buttonStyle(.plain).help("Choose apps").accessibilityLabel("Choose apps").id("add")
     }
     .coordinateSpace(.named("tray"))
   }
 }
 
 final class TrayPanel: NSPanel {
+  var handleKey: (NSEvent) -> Bool = { _ in false }
   override var canBecomeKey: Bool { true }
+  override func sendEvent(_ event: NSEvent) {
+    if event.type == .keyDown, handleKey(event) { return }
+    super.sendEvent(event)
+  }
   override func cancelOperation(_ sender: Any?) { close() }
 }

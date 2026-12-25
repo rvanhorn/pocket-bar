@@ -17,6 +17,17 @@ struct TrayGrid {
     return min(count - 1, row * columns + column)
   }
 
+  /// Moves over the apps and the add button after them, and stops at the ends.
+  func slot(from slot: Int, moving direction: MoveCommandDirection) -> Int {
+    switch direction {
+    case .left: return max(0, slot - 1)
+    case .right: return min(count, slot + 1)
+    case .up: return slot >= columns ? slot - columns : slot
+    case .down: return slot / columns < count / columns ? min(count, slot + columns) : slot
+    @unknown default: return slot
+    }
+  }
+
   func clamped(_ point: CGPoint) -> CGPoint {
     let last = center(of: count / columns * columns + columns - 1)
     return CGPoint(
@@ -27,6 +38,8 @@ struct TrayGrid {
 @MainActor @Observable
 final class TrayInteraction {
   private(set) var draggedID: String?
+  /// The slot chosen with the keyboard. The add button is the slot after the last app.
+  var highlighted: Int?
   private var grab = CGSize.zero
   private var iconCenter = CGPoint.zero
 
@@ -36,6 +49,7 @@ final class TrayInteraction {
       let origin = grid.center(of: grid.slot(at: start))
       grab = CGSize(width: start.x - origin.x, height: start.y - origin.y)
       draggedID = id
+      highlighted = nil
     }
     iconCenter = grid.clamped(
       CGPoint(x: location.x - grab.width, y: location.y - grab.height))

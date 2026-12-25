@@ -29,6 +29,7 @@ struct SettingsView: View {
   @Bindable var selection: SettingsSelection
   let updates: UpdateSettings
   let login: LaunchAtLogin
+  let hotKey: TrayHotKey
   let enableMenu: (AppItem) -> Void
   let preview: () -> Void
   let refreshPreview: (Bool) -> Void
@@ -72,7 +73,8 @@ struct SettingsView: View {
         case .items: MenuBarItemsView(model: model, selection: selection)
         case .general:
           GeneralSettingsView(
-            model: model, selection: selection, login: login, enableMenu: enableMenu)
+            model: model, selection: selection, login: login, hotKey: hotKey,
+            enableMenu: enableMenu)
         case .panel: EmptyView()
         case .about: AboutView(updates: updates)
         }
@@ -113,7 +115,7 @@ struct SettingsView: View {
       }
       .padding(.horizontal, 20).padding(.vertical, 12)
     }
-    .frame(minWidth: 500, idealWidth: 600, minHeight: 432, idealHeight: 572)
+    .frame(minWidth: 500, idealWidth: 600, minHeight: 432, idealHeight: 664)
     .background(Color(nsColor: .windowBackgroundColor))
     .onChange(of: model.placement) { refreshPreview(true) }
     .onChange(of: model.slidesIntoPlace) { refreshPreview(true) }

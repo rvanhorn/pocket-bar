@@ -6,6 +6,7 @@
 
 - Drag an icon in the tray to change the order of your apps, or right-click it and choose **Move Left** or **Move Right**.
 - Turn on **Launch at Login** in **Settings › General** to start Pocket Bar when you log in.
+- Record a **Tray Shortcut** in **Settings › General** to open the tray from any app. Move with the arrow keys and press Return to open an app.
 
 ## [1.1.1] - 2026-12-25
 

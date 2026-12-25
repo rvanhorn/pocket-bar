@@ -5,6 +5,7 @@ struct GeneralSettingsView: View {
   @Bindable var model: AppPreferences
   let selection: SettingsSelection
   let login: LaunchAtLogin
+  let hotKey: TrayHotKey
   let enableMenu: (AppItem) -> Void
 
   var body: some View {
@@ -44,17 +45,52 @@ struct GeneralSettingsView: View {
       }
       Section {
         Toggle(isOn: Binding(get: { login.isOn }, set: { login.set($0) })) {
-          Label("Launch at Login", systemImage: "power")
+          Label {
+            VStack(alignment: .leading, spacing: 2) {
+              Text("Launch at Login")
+              if login.needsApproval || login.changeFailed {
+                HStack(spacing: 8) {
+                  problem(
+                    login.needsApproval
+                      ? "Not on yet. Allow Pocket Bar in Login Items."
+                      : "macOS didn’t save this change.")
+                  Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                    .buttonStyle(.link).font(.callout)
+                }
+              }
+            }
+          } icon: {
+            Image(systemName: "power")
+          }
         }.toggleStyle(SettingsSwitchStyle())
-        if login.needsApproval || login.changeFailed {
-          LabeledContent {
-            Button("Login Items…") { SMAppService.openSystemSettingsLoginItems() }
-          } label: {
-            Text(
-              login.needsApproval
-                ? "Allow Pocket Bar in System Settings › General › Login Items."
-                : "macOS didn’t save this change. Try it in System Settings."
-            ).foregroundStyle(.secondary)
+        LabeledContent {
+          HStack(spacing: 8) {
+            Button(action: hotKey.toggleRecording) {
+              Text(shortcutTitle)
+                .foregroundStyle(hotKey.recording == .off ? Color.primary : .accentColor)
+            }.accessibilityLabel("Tray shortcut: \(shortcutTitle)")
+            if hotKey.shortcut != nil && hotKey.recording == .off {
+              Button {
+                hotKey.clear()
+              } label: {
+                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+              }.buttonStyle(.plain).help("Remove shortcut").accessibilityLabel("Remove shortcut")
+            }
+          }
+        } label: {
+          Label {
+            VStack(alignment: .leading, spacing: 2) {
+              Text("Tray Shortcut")
+              if hotKey.recording == .needsModifier {
+                problem("Add Control or Option, or use Shift and Command.")
+              } else if hotKey.wasRefused {
+                problem("macOS didn’t accept that shortcut. Try another.")
+              } else {
+                Text(shortcutHint).font(.callout).foregroundStyle(.secondary)
+              }
+            }
+          } icon: {
+            Image(systemName: "command")
           }
         }
         Picker(selection: $model.dismissal) {
@@ -124,5 +160,24 @@ struct GeneralSettingsView: View {
       .onReceive(
         NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
       ) { _ in login.refresh() }
+      .onDisappear { hotKey.stopRecording() }
+  }
+
+  private var shortcutTitle: String {
+    hotKey.recording == .off ? hotKey.shortcut?.title ?? "Record…" : "Press Keys…"
+  }
+
+  private var shortcutHint: String {
+    if hotKey.recording != .off { return "Press Escape to cancel." }
+    return hotKey.shortcut == nil
+      ? "Open the tray from any app." : "In the tray, use the arrow keys and Return."
+  }
+
+  private func problem(_ text: String) -> some View {
+    HStack(spacing: 4) {
+      Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        .accessibilityHidden(true)
+      Text(text)
+    }.font(.callout)
   }
 }

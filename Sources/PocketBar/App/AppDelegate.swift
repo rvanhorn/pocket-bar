@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     defaults: .standard,
     legacy: UserDefaults.standard.persistentDomain(forName: "local.foldbar.Foldbar") ?? [:])
   private let selection = SettingsSelection()
+  private let hotKey = TrayHotKey(defaults: .standard)
   private lazy var updates = SPUStandardUpdaterController(
     startingUpdater: false, updaterDelegate: nil, userDriverDelegate: self)
   private var availableVersion: String? {
@@ -45,6 +46,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     settings.title = "Pocket Bar"
     settings.titlebarAppearsTransparent = true
     installMenus()
+    hotKey.pressed = { [weak self] in
+      guard let self else { return }
+      if tray.isVisible { tray.close() } else { tray.show(highlightsFirst: true) }
+    }
+    hotKey.start()
     updates.startUpdater()
     for name in [
       NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
@@ -190,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   private func installSettingsView() {
     let view = SettingsView(
       model: model, selection: selection, updates: UpdateSettings(updater: updates.updater),
-      login: LaunchAtLogin(),
+      login: LaunchAtLogin(), hotKey: hotKey,
       enableMenu: { [weak self] app in self?.actions.requestMenu(app) },
       preview: { [weak self] in
         guard let self else { return }
@@ -206,10 +212,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let hosting = NSHostingView(rootView: view)
     settings.contentView = hosting
     settings.contentMinSize = NSSize(width: 500, height: 432)
-    settings.setContentSize(NSSize(width: 600, height: 572))
+    settings.setContentSize(NSSize(width: 600, height: 664))
     if !settings.setFrameUsingName("PocketBarSettings") { settings.center() }
     settings.setFrameAutosaveName("PocketBarSettings")
   }
+
+  func windowDidResignKey(_ notification: Notification) { hotKey.stopRecording() }
 
   func windowDidMiniaturize(_ notification: Notification) {
     if selection.previewing { tray.close() }

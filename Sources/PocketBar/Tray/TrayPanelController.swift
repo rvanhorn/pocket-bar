@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import SwiftUI
 
 @MainActor
@@ -30,6 +31,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
     super.init()
     panel.animationBehavior = .none
     panel.delegate = self
+    panel.handleKey = { [weak self] event in self?.handleKey(event) ?? false }
     panel.isReleasedWhenClosed = false
     panel.isOpaque = false
     panel.backgroundColor = .clear
@@ -51,7 +53,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
     if isVisible { show(replaySlide: replaySlide) }
   }
 
-  func show(replaySlide: Bool = false) {
+  func show(replaySlide: Bool = false, highlightsFirst: Bool = false) {
     guard let button = item.button, let window = button.window, let screen = window.screen else {
       selection.previewing = false
       return
@@ -79,11 +81,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
       width: CGFloat(columns) * model.pitch + 20, height: CGFloat(rows) * model.pitch + 20)
     let view = TrayView(
       model: model, interaction: interaction, columnLimit: limit, maxRows: maxRows,
-      press: { [weak self] app in
-        guard let self else { return }
-        if !selection.previewing && model.dismissal == .outside { close() }
-        actions.performClick(app)
-      },
+      press: { [weak self] app in self?.press(app) },
       open: { [weak self] app in
         guard let self else { return }
         if !selection.previewing && model.dismissal == .outside { close() }
@@ -136,6 +134,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
       if selection.previewing { panel.orderFront(nil) } else { panel.makeKeyAndOrderFront(nil) }
     }
     updateButton()
+    if highlightsFirst && !selection.previewing { highlight(0) }
     if animate {
       NSAnimationContext.runAnimationGroup { context in
         context.duration = 0.14
@@ -144,6 +143,52 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
     }
     guard !refreshing else { return }
     watchTray(anchor: anchor)
+  }
+
+  private func press(_ app: AppItem) {
+    if !selection.previewing && model.dismissal == .outside { close() }
+    actions.performClick(app)
+  }
+
+  private func highlight(_ slot: Int) {
+    interaction.highlighted = slot
+    let apps = model.tray
+    AccessibilityNotification.Announcement(
+      slot < apps.count ? apps[slot].name : "Choose apps"
+    ).post()
+  }
+
+  private func handleKey(_ event: NSEvent) -> Bool {
+    guard event.modifierFlags.isDisjoint(with: [.command, .control, .option]),
+      let host = panel.contentView as? NSHostingView<TrayView>
+    else { return false }
+    let apps = model.tray
+    let current = interaction.highlighted.map { min($0, apps.count) }
+    let direction: MoveCommandDirection
+    switch Int(event.keyCode) {
+    case kVK_LeftArrow: direction = .left
+    case kVK_RightArrow: direction = .right
+    case kVK_UpArrow: direction = .up
+    case kVK_DownArrow: direction = .down
+    case kVK_Return, kVK_ANSI_KeypadEnter, kVK_Space:
+      guard let current else { return false }
+      if event.isARepeat { return true }
+      if current < apps.count { press(apps[current]) } else { chooseApps() }
+      return true
+    case kVK_Escape:
+      close()
+      return true
+    case kVK_Tab:
+      interaction.highlighted = nil
+      return false
+    default: return false
+    }
+    let grid = TrayGrid(
+      columns: min(apps.count + 1, host.rootView.columnLimit), count: apps.count,
+      pitch: model.pitch)
+    highlight(current.map { grid.slot(from: $0, moving: direction) } ?? 0)
+    scheduleClose()
+    return true
   }
 
   func refreshDismissal() {
@@ -195,6 +240,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
     stopWatchingTray()
     isPointerInsideTray = false
     interaction.endDrag()
+    interaction.highlighted = nil
     item.button?.image = model.symbol.image(open: false)
     item.button?.setAccessibilityLabel("Open Pocket Bar")
   }
