@@ -5,6 +5,7 @@
     <key>CFBundleName</key><string>Pocket Bar</string>
     <key>CFBundleDisplayName</key><string>Pocket Bar</string>
     <key>CFBundleExecutable</key><string>PocketBar</string>
+    <key>CFBundleIconFile</key><string>AppIcon.icns</string>
     <key>CFBundleIdentifier</key><string>local.pocketbar.PocketBar</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.1.0</string>

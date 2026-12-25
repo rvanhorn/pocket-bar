@@ -1,18 +1,14 @@
 import SwiftUI
 
 struct AboutView: View {
-  let model: AppPreferences
-
   var body: some View {
     let info = Bundle.main.infoDictionary
     let version = info?["CFBundleShortVersionString"] as? String
     let built = info?["PocketBarBuildTime"] as? TimeInterval
     return ScrollView {
       VStack(spacing: 8) {
-        Image(nsImage: model.symbol.image(open: false)).renderingMode(.template)
-          .resizable().scaledToFit().frame(width: 42, height: 42)
-          .foregroundStyle(.white).frame(width: 76, height: 76)
-          .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 20))
+        Image(nsImage: NSApp.applicationIconImage)
+          .resizable().scaledToFit().frame(width: 92, height: 92)
           .accessibilityHidden(true)
         Text("Pocket Bar").font(.title.bold())
         Text("Open your favorite apps and their menus from one tray in the menu bar.")

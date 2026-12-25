@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <path id="tile" d="M393 100H631C736 100 788 100 840 133C860 146 878 164 891 184C924 236 924 288 924 393V631C924 736 924 788 891 840C878 860 860 878 840 891C788 924 736 924 631 924H393C288 924 236 924 184 891C164 878 146 860 133 840C100 788 100 736 100 631V393C100 288 100 236 133 184C146 164 164 146 184 133C236 100 288 100 393 100Z"/>
+    <path id="pocket" d="M350 264H674C747 264 792 309 792 382V522C792 666 666 770 512 770S232 666 232 522V382C232 309 277 264 350 264Z"/>
+    <path id="chevron" d="M385 447L512 561L639 447" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#48ccff"/>
+      <stop offset=".47" stop-color="#087cff"/>
+      <stop offset="1" stop-color="#2532bf"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".6"/>
+      <stop offset=".28" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset=".8" stop-color="#111585" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#0b1657" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="white" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".55" stop-color="#f6fcff"/>
+      <stop offset="1" stop-color="#c0ddff"/>
+    </linearGradient>
+    <linearGradient id="inset" x2="0" y2="1">
+      <stop stop-color="#1048cf"/>
+      <stop offset="1" stop-color="#059aff"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-40%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <use xlink:href="#tile" fill="url(#blue)"/>
+  <use xlink:href="#tile" transform="translate(4 4) scale(.9921875)" fill="none" stroke="url(#edge)" stroke-width="8"/>
+  <use xlink:href="#pocket" y="32" fill="#031880" opacity=".52" filter="url(#shadow)"/>
+  <use xlink:href="#pocket" y="12" fill="#97caff"/>
+  <use xlink:href="#pocket" fill="url(#white)" stroke="#fff" stroke-width="6"/>
+  <use xlink:href="#chevron" y="5" stroke="#fff" stroke-width="90"/>
+  <use xlink:href="#chevron" stroke="#163ab8" stroke-width="88"/>
+  <use xlink:href="#chevron" y="5" stroke="url(#inset)" stroke-width="82"/>
+</svg>

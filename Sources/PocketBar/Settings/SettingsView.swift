@@ -71,7 +71,7 @@ struct SettingsView: View {
         case .general:
           GeneralSettingsView(model: model, selection: selection, enableMenu: enableMenu)
         case .panel: EmptyView()
-        case .about: AboutView(model: model)
+        case .about: AboutView()
         }
       }
       .transaction(value: selection.page) { transaction in
