@@ -143,6 +143,15 @@ final class AppPreferences {
     }
   }
 
+  func movePin(_ id: String, onto target: String) {
+    guard id != target, let from = pinned.firstIndex(of: id), let to = pinned.firstIndex(of: target)
+    else { return }
+    var order = pinned
+    order.remove(at: from)
+    order.insert(id, at: to)
+    pinned = order
+  }
+
   func refreshApps() {
     apps = catalog.discover(pinned: pinned, known: allowed.keys)
   }

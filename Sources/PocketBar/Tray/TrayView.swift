@@ -2,7 +2,9 @@ import SwiftUI
 
 struct TrayView: View {
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   let model: AppPreferences
+  let interaction: TrayInteraction
   let columnLimit: Int
   let maxRows: Int
   let press: (AppItem) -> Void
@@ -10,6 +12,7 @@ struct TrayView: View {
   let enableMenu: (AppItem) -> Void
   let add: () -> Void
   let hover: (Bool) -> Void
+  let dragEnded: () -> Void
   let resize: () -> Void
 
   var body: some View {
@@ -49,10 +52,12 @@ struct TrayView: View {
 
   private func icons(for apps: [AppItem], columns: Int) -> some View {
     let pitch = model.pitch
+    let grid = TrayGrid(columns: columns, count: apps.count, pitch: pitch)
     return LazyVGrid(
       columns: Array(repeating: GridItem(.fixed(pitch), spacing: 0), count: columns), spacing: 0
     ) {
-      ForEach(apps) { app in
+      ForEach(Array(apps.enumerated()), id: \.element.id) { slot, app in
+        let dragging = interaction.draggedID == app.id
         let direct = model.menuAccess.enabled.contains(app.id)
         let needsAccess =
           model.menuAccess.pending.contains(app.id) || model.menuAccess.needsAccess.contains(app.id)
@@ -70,8 +75,30 @@ struct TrayView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(actionName)
         .help(actionName)
+        .highPriorityGesture(
+          DragGesture(minimumDistance: 6, coordinateSpace: .named("tray"))
+            .onChanged { value in
+              let target = interaction.drag(
+                app.id, from: value.startLocation, to: value.location, in: grid)
+              let order = model.tray
+              if order.indices.contains(target) { model.movePin(app.id, onto: order[target].id) }
+            }
+            .onEnded { _ in
+              interaction.endDrag()
+              dragEnded()
+            }
+        )
+        .offset(interaction.offset(of: app.id, in: slot, grid: grid))
+        .animation(dragging || reduceMotion ? nil : .snappy(duration: 0.18), value: slot)
+        .zIndex(dragging ? 1 : 0)
         .contextMenu {
           Button("Open \(app.name)") { open(app) }
+          Button(columns == 1 ? "Move Up" : "Move Left") {
+            model.movePin(app.id, onto: apps[slot - 1].id)
+          }.disabled(slot == 0)
+          Button(columns == 1 ? "Move Down" : "Move Right") {
+            model.movePin(app.id, onto: apps[slot + 1].id)
+          }.disabled(slot == apps.count - 1)
           if !direct && MenuAction.accessOptions(for: app.id, prompt: false) != nil {
             Button(needsAccess ? "Retry Direct Menu…" : "Enable Direct Menu…") { enableMenu(app) }
           }
@@ -96,6 +123,7 @@ struct TrayView: View {
           .contentShape(Rectangle())
       }.buttonStyle(.plain).help("Choose apps").accessibilityLabel("Choose apps")
     }
+    .coordinateSpace(.named("tray"))
   }
 }
 

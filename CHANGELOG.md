@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Drag an icon in the tray to change the order of your apps, or right-click it and choose **Move Left** or **Move Right**.
+
 ## [1.1.1] - 2026-12-25
 
 You can now check for updates and choose how Pocket Bar installs them in **Settings › About**.

@@ -8,6 +8,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
   private let actions: AppActions
   private let item: NSStatusItem
   private let chooseApps: () -> Void
+  private let interaction = TrayInteraction()
   private let panel = TrayPanel(
     contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
     defer: true)
@@ -77,7 +78,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
     let size = NSSize(
       width: CGFloat(columns) * model.pitch + 20, height: CGFloat(rows) * model.pitch + 20)
     let view = TrayView(
-      model: model, columnLimit: limit, maxRows: maxRows,
+      model: model, interaction: interaction, columnLimit: limit, maxRows: maxRows,
       press: { [weak self] app in
         guard let self else { return }
         if !selection.previewing && model.dismissal == .outside { close() }
@@ -98,6 +99,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
         self?.isPointerInsideTray = inside
         self?.scheduleClose()
       },
+      dragEnded: { [weak self] in self?.scheduleClose() },
       resize: { [weak self] in self?.refresh() })
     if let host = panel.contentView as? NSHostingView<TrayView> {
       if host.rootView.columnLimit != limit || host.rootView.maxRows != maxRows {
@@ -177,7 +179,8 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
 
   private func scheduleClose() {
     countdown?.cancel()
-    guard !selection.previewing, !isPointerInsideTray, panel.isVisible, model.dismissal == .delay
+    guard !selection.previewing, !isPointerInsideTray, interaction.draggedID == nil,
+      panel.isVisible, model.dismissal == .delay
     else { return }
     let delay = model.dismissalDelaySeconds
     countdown = Task { [weak self] in
@@ -191,6 +194,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
     selection.previewing = false
     stopWatchingTray()
     isPointerInsideTray = false
+    interaction.endDrag()
     item.button?.image = model.symbol.image(open: false)
     item.button?.setAccessibilityLabel("Open Pocket Bar")
   }
