@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 import SwiftUI
 
 @MainActor
@@ -7,6 +8,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     defaults: .standard,
     legacy: UserDefaults.standard.persistentDomain(forName: "local.foldbar.Foldbar") ?? [:])
   private let selection = SettingsSelection()
+  private lazy var updates = SPUStandardUpdaterController(
+    startingUpdater: false, updaterDelegate: nil, userDriverDelegate: self)
+  private var availableVersion: String? {
+    didSet {
+      item.button?.contentTintColor = availableVersion == nil ? nil : .controlAccentColor
+      item.button?.toolTip =
+        availableVersion.map { "Pocket Bar \($0) available · Right-click to update" }
+        ?? "Pocket Bar · Right-click for settings"
+    }
+  }
   private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
   private let settings = NSWindow(
     contentRect: .zero, styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -34,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     settings.title = "Pocket Bar"
     settings.titlebarAppearsTransparent = true
     installMenus()
+    updates.startUpdater()
     for name in [
       NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
     ] {
@@ -48,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let appMenu = NSMenu()
     appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
       .target = self
+    addUpdateCheck(to: appMenu)
     appMenu.addItem(
       withTitle: "Quit Pocket Bar", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")
@@ -65,6 +78,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     main.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
     NSApp.mainMenu = main
+  }
+
+  private func addUpdateCheck(to menu: NSMenu) {
+    menu.addItem(
+      withTitle: availableVersion.map { "Update to \($0)…" } ?? "Check for Updates…",
+      action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
+      keyEquivalent: ""
+    ).target = updates
   }
 
   func applicationWillTerminate(_ notification: Notification) {
@@ -104,6 +125,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         .target = self
       menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         .target = self
+      addUpdateCheck(to: menu)
+      let automatic = NSMenu()
+      menu.addItem(withTitle: "Automatic Updates", action: nil, keyEquivalent: "").submenu =
+        automatic
+      let updater = updates.updater
+      let checks = updater.automaticallyChecksForUpdates
+      let installs = updater.automaticallyDownloadsUpdates
+      for (title, action, selected) in [
+        ("Off", #selector(disableUpdates), !checks),
+        ("Check Only", #selector(enableChecks), checks && !installs),
+        ("Download and Install", #selector(enableInstalls), checks && installs),
+      ] {
+        let option = automatic.addItem(withTitle: title, action: action, keyEquivalent: "")
+        option.target = self
+        option.state = selected ? .on : .off
+      }
       menu.addItem(.separator())
       menu.addItem(
         withTitle: "Quit Pocket Bar", action: #selector(NSApplication.terminate(_:)),
@@ -120,6 +157,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   @objc private func chooseApps() { showSettings(.items) }
   @objc private func openSettings() { showSettings(.general) }
+
+  @objc private func disableUpdates() {
+    updates.updater.automaticallyChecksForUpdates = false
+  }
+
+  @objc private func enableChecks() {
+    updates.updater.automaticallyChecksForUpdates = true
+    updates.updater.automaticallyDownloadsUpdates = false
+  }
+
+  @objc private func enableInstalls() {
+    updates.updater.automaticallyChecksForUpdates = true
+    updates.updater.automaticallyDownloadsUpdates = true
+  }
 
   private func showSettings(_ page: SettingsPage) {
     if !selection.previewing { tray.close() }
@@ -165,5 +216,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   func windowWillClose(_ notification: Notification) {
     if selection.previewing { tray.close() }
+  }
+}
+
+extension AppDelegate: @MainActor SPUStandardUserDriverDelegate {
+  var supportsGentleScheduledUpdateReminders: Bool { true }
+
+  func standardUserDriverWillHandleShowingUpdate(
+    _ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState
+  ) {
+    guard !state.userInitiated else { return }
+    availableVersion = update.displayVersionString
+  }
+
+  func standardUserDriverWillFinishUpdateSession() {
+    availableVersion = nil
   }
 }

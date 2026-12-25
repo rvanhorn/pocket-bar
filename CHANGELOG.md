@@ -1,5 +1,9 @@
 # Pocket Bar changelog
 
+## Unreleased
+
+- Check for updates from the menu bar and choose whether to download and install them automatically. Pocket Bar checks the latest stable GitHub release and verifies signatures on both the update list and the app archive.
+
 ## 1.0.0
 
 Pocket Bar’s first release runs on macOS 26 or later. The download is for Apple silicon Macs.

@@ -20,10 +20,10 @@ The download is ad hoc signed and has no Apple notarization. macOS may block it 
 
 ## Build from source
 
-Building requires **Swift 6.2 or later** and the **macOS 27.3 SDK or later**. The project uses SwiftUI and AppKit with no third-party packages.
+Building requires **Swift 6.2 or later** and the **macOS 27.3 SDK or later**. The development build uses SwiftUI, AppKit and [Sparkle](https://sparkle-project.org/) for updates. Swift Package Manager downloads the pinned framework on the first build.
 
 ```sh
-git clone --branch v1.0.0 https://github.com/rvanhorn/pocket-bar.git
+git clone https://github.com/rvanhorn/pocket-bar.git
 cd pocket-bar
 make app
 open ".build/Pocket Bar.app"
@@ -33,7 +33,17 @@ To keep the app outside the build folder, quit Pocket Bar and copy `.build/Pocke
 
 ## Update an installed copy
 
-Version 1.0.0 updates manually. Download the [latest release](https://github.com/rvanhorn/pocket-bar/releases/latest), quit Pocket Bar, and replace the app in the same folder. Reopen it and check **Settings › About** for the new version. Check Accessibility access again if you use direct menus.
+**From 1.0.0**, download the [latest release](https://github.com/rvanhorn/pocket-bar/releases/latest) when a newer version is available. Quit Pocket Bar and replace the app in the same folder. Reopen it and check **Settings › About** for the new version.
+
+**Starting with 1.1.0**, right-click the pocket icon and choose **Check for Updates…**. Pocket Bar reads the signed update list from the latest stable GitHub release and verifies the download before unpacking it. Sparkle asks about automatic checks on the second launch unless you already chose a setting.
+
+Right-click the icon and open **Automatic Updates** to change that choice.
+
+- **Off** leaves checks to you.
+- **Check Only** tells you when a new version is available. Right-click the pocket icon and choose **Update to** followed by the version to bring the update window forward.
+- **Download and Install** lets Sparkle download and install updates automatically.
+
+If an update fails, use the manual steps above. After an upgrade, check Accessibility access again if you use direct menus.
 
 Pocket Bar keeps your ordered pins, direct-menu choices, appearance, timing and Control Center bookmark under the bundle identifier `local.pocketbar.PocketBar`.
 
@@ -86,5 +96,7 @@ If you haven’t connected, the connection fails, or an app has no matching reco
 ## Check a local build
 
 Run `make check` to build and sign the release app locally, lint the Swift sources, run the tests, and verify the app bundle. The tests use sample preferences.
+
+See [Preparing a release](docs/releases.md) for signing and publishing updates.
 
 To check a direct menu, try it first with the original icon visible. Hide the icon and try again. Confirm that one click opens the expected menu and the icon stays hidden after dismissal. Relaunch Pocket Bar, repeat the check, then restore the original switch. Quit other menu bar managers during this check.
