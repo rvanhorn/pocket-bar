@@ -5,6 +5,7 @@
 ### Added
 
 - Drag an icon in the tray to change the order of your apps, or right-click it and choose **Move Left** or **Move Right**.
+- Turn on **Launch at Login** in **Settings › General** to start Pocket Bar when you log in.
 
 ## [1.1.1] - 2026-12-25
 

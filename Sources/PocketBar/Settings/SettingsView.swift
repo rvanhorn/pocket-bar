@@ -28,6 +28,7 @@ struct SettingsView: View {
   let model: AppPreferences
   @Bindable var selection: SettingsSelection
   let updates: UpdateSettings
+  let login: LaunchAtLogin
   let enableMenu: (AppItem) -> Void
   let preview: () -> Void
   let refreshPreview: (Bool) -> Void
@@ -70,7 +71,8 @@ struct SettingsView: View {
         switch selection.page {
         case .items: MenuBarItemsView(model: model, selection: selection)
         case .general:
-          GeneralSettingsView(model: model, selection: selection, enableMenu: enableMenu)
+          GeneralSettingsView(
+            model: model, selection: selection, login: login, enableMenu: enableMenu)
         case .panel: EmptyView()
         case .about: AboutView(updates: updates)
         }

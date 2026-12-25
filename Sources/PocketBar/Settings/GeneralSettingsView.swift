@@ -1,8 +1,10 @@
+import ServiceManagement
 import SwiftUI
 
 struct GeneralSettingsView: View {
   @Bindable var model: AppPreferences
   let selection: SettingsSelection
+  let login: LaunchAtLogin
   let enableMenu: (AppItem) -> Void
 
   var body: some View {
@@ -41,6 +43,20 @@ struct GeneralSettingsView: View {
         }
       }
       Section {
+        Toggle(isOn: Binding(get: { login.isOn }, set: { login.set($0) })) {
+          Label("Launch at Login", systemImage: "power")
+        }.toggleStyle(SettingsSwitchStyle())
+        if login.needsApproval || login.changeFailed {
+          LabeledContent {
+            Button("Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+          } label: {
+            Text(
+              login.needsApproval
+                ? "Allow Pocket Bar in System Settings › General › Login Items."
+                : "macOS didn’t save this change. Try it in System Settings."
+            ).foregroundStyle(.secondary)
+          }
+        }
         Picker(selection: $model.dismissal) {
           ForEach(Dismissal.allCases, id: \.self) { Text($0.title) }
         } label: {
@@ -104,5 +120,9 @@ struct GeneralSettingsView: View {
         }
       }
     }.formStyle(.grouped)
+      .onAppear { login.refresh() }
+      .onReceive(
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+      ) { _ in login.refresh() }
   }
 }
