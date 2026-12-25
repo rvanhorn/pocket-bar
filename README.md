@@ -97,6 +97,6 @@ If you haven’t connected, the connection fails, or an app has no matching reco
 
 Run `make check` to build and sign the release app locally, lint the Swift sources, run the tests, and verify the app bundle. The tests use sample preferences.
 
-See [Preparing a release](docs/releases.md) for signing and publishing updates.
+After pushing a reviewed release tag, maintainers can run `make draft` to build, sign and upload both files to a GitHub draft. See [Preparing a release](docs/releases.md).
 
 To check a direct menu, try it first with the original icon visible. Hide the icon and try again. Confirm that one click opens the expected menu and the icon stays hidden after dismissal. Relaunch Pocket Bar, repeat the check, then restore the original switch. Quit other menu bar managers during this check.

@@ -2,8 +2,11 @@ APP = .build/Pocket Bar.app
 SPARKLE = .build/artifacts/sparkle/Sparkle
 VERSION = $(shell plutil -extract CFBundleShortVersionString raw Info.plist)
 DIST = .build/PocketBar-$(VERSION)
+ZIP = $(DIST)/PocketBar-$(VERSION)-arm64.zip
+REPO = rvanhorn/pocket-bar
+TAG = v$(VERSION)
 
-.PHONY: app check release
+.PHONY: app check release draft
 app:
 	swift build -c release --product PocketBar -Xswiftc -warnings-as-errors -Xlinker -rpath -Xlinker @executable_path/../Frameworks
 	mkdir -p "$(APP)"/Contents/MacOS "$(APP)"/Contents/Resources
@@ -23,7 +26,15 @@ check: app
 release: check
 	lipo -verify_arch arm64 "$(APP)"/Contents/MacOS/PocketBar
 	mkdir "$(DIST)"
-	ditto -c -k --norsrc --keepParent "$(APP)" "$(DIST)/PocketBar-$(VERSION)-arm64.zip"
+	ditto -c -k --norsrc --keepParent "$(APP)" "$(ZIP)"
 	$(SPARKLE)/bin/generate_appcast --account local.pocketbar.PocketBar --maximum-deltas 0 \
-		--download-url-prefix "https://github.com/rvanhorn/pocket-bar/releases/download/v$(VERSION)/" "$(DIST)"
+		--download-url-prefix "https://github.com/$(REPO)/releases/download/$(TAG)/" "$(DIST)"
 	xmllint --xpath '/rss/channel/item/enclosure/@*[local-name()="edSignature" and string-length(.) > 0]' "$(DIST)/appcast.xml"
+
+draft:
+	@test -z "$$(git status --porcelain)" || { echo "Commit changes before drafting $(TAG)." >&2; exit 1; }
+	@test "$$(git rev-parse HEAD)" = "$$(gh api repos/$(REPO)/commits/$(TAG) --jq .sha)" || \
+		{ echo "The GitHub tag $(TAG) must point to this commit." >&2; exit 1; }
+	$(MAKE) release
+	gh release create "$(TAG)" --repo "$(REPO)" --verify-tag --draft --title "Pocket Bar $(VERSION)" \
+		--notes-from-tag "$(ZIP)" "$(DIST)/appcast.xml"
