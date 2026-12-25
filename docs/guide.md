@@ -3,8 +3,8 @@
 ## Set up your tray
 
 1. Start the apps you want to pin. Pocket Bar opens **Menu Bar Items** when you have no pins.
-2. Search for an app and turn on **In Tray**. Apps appear in the order you pin them.
-3. Click **Preview Tray** to try a shortcut. Use **+** to return to the app list.
+2. Search for an app and turn on **In Tray**. New pins go to the end of the tray.
+3. Click **Preview Tray** to try a shortcut. Drag an icon to move it, or right-click it and choose **Move Left** or **Move Right**. In a vertical strip, these are **Move Up** and **Move Down**. Use **+** to return to the app list.
 4. Right-click Pocket Bar’s menu bar icon to open **Settings** or quit.
 
 <p align="center">
@@ -20,15 +20,25 @@ In **Panel**, choose a strip or a grid of up to four columns. Place the tray bel
   <img src="screenshots/grid.png" width="210" alt="The same shortcuts arranged in two rows of four, including the plus button">
 </p>
 
-In **General**, choose the menu bar icon and when the tray closes. On macOS 27.3 or later, **Tray Clicks** lists all pins, including stopped apps. Direct menus require a valid app identifier, a running primary app and access to its menu. Otherwise the shortcut can open the app. Click outside, keep it open, or set a delay of 1 to 60 seconds. The timer restarts when the pointer leaves the tray. Click Pocket Bar’s icon again or press Escape while the tray has focus to close it.
+In **General**, choose the menu bar icon and when the tray closes. Turn on **Launch at Login** to start Pocket Bar when you log in. If macOS asks for approval, click **Open Login Items…** and allow Pocket Bar there.
+
+Click **Record…** beside **Tray Shortcut** and press the keys that should open the tray from any app. Include Control or Option, or use Shift-Command. Press the shortcut again to close the tray. While the tray is open, move with the arrow keys and press Return to open an app. Press Escape while recording to keep the current shortcut, or click **✕** to remove it. If another app uses the same shortcut, both may respond, so choose one that is free.
+
+On macOS 27.3 or later, **Tray Clicks** lists all pins, including stopped apps. Direct menus require a valid app identifier, a running primary app and access to its menu. Otherwise the shortcut can open the app. Click outside, keep it open, or set a delay of 1 to 60 seconds. The timer restarts when the pointer leaves the tray. Click Pocket Bar’s icon again or press Escape while the tray has focus to close it.
 
 ## Open an app’s menu directly
 
 On macOS 27.3 or later, right-click the app in the tray and choose **Enable Direct Menu**. Review the app name before choosing **Request App Access**. This grants control over the whole app, including more than its menu button.
 
-If macOS offers **Choose Apps** and **Ask First**, use them. Leave **Bypass System Protections** off. Cancel if the request includes any other app. See [Apple’s guide to app control](https://support.apple.com/en-us/149699).
+If macOS shows no prompt, click **Open System Settings**. For ongoing access to a single app, follow these steps.
 
-Pocket Bar checks access on each click and presses the first menu bar item the app exposes. It never turns the original icon back on to open a menu. If a helper process owns the menu or macOS hides it from Accessibility, right-click the shortcut and choose **Open** followed by the app’s name.
+1. Open **Privacy & Security › System & App Protection Override**. Click **ⓘ** beside Pocket Bar. If Pocket Bar is missing, click **+**, select **Pocket Bar**, then click **Choose Apps**.
+2. Add only the app you want to control and choose **Always**. Leave **Control Your Entire Mac and All Apps** off. For temporary access, choose **Ask First** instead and respond to the macOS prompt when requesting access.
+3. Return to Pocket Bar and click the shortcut. If it still says **Access Needed** in **General › Tray Clicks**, choose **Retry Access**. See [Apple’s guide to app control](https://support.apple.com/en-us/149699).
+
+Pocket Bar checks access on each click and presses the first menu bar item the app exposes. Some apps have no window to show when you choose **Open App**. If you see **No accessible menu**, click **Menu Bar Settings** and restore the original icon so you can click it directly. Pocket Bar never changes icon visibility.
+
+On macOS 27.3.1, FineTune 1.9.0’s mixer did not open from Pocket Bar with the original icon hidden or shown. Use FineTune’s own icon or assign **Toggle FineTune Popup** in [FineTune’s shortcut settings](https://github.com/ronitsingh10/FineTune/blob/v1.9.0/README.md#keyboard).
 
 If permission is missing when you return, **Access Needed** lets you retry or choose **Open App**. The shortcut menu also offers **Cancel Request**. Choose **Disable Direct Menu** to go back to opening the app. To revoke access, open **System Settings › Privacy & Security** and remove Pocket Bar’s grant under **Accessibility** or **System & App Protection Override**, wherever macOS lists it. If access is missing, Pocket Bar falls back to opening the app.
 

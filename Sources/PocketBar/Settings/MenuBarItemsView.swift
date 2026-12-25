@@ -76,10 +76,7 @@ struct MenuBarItemsView: View {
             .disabled(model.isRefreshingVisibility)
         }
         Button("Menu Bar…") {
-          if let url = URL(
-            string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension"),
-            NSWorkspace.shared.open(url)
-          {
+          if AppActions.openMenuBarSettings() {
             selection.menuBarIssue = nil
           } else {
             selection.menuBarIssue = "Open System Settings and choose Menu Bar."

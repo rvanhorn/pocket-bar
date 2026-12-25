@@ -21,7 +21,7 @@ final class AppActions {
     alert.informativeText = """
       macOS grants control over the whole app, including more than its menu button. Pocket Bar will request access only to \(app.name) (\(app.id)).
 
-      If asked, use Choose Apps and Ask First. Leave Bypass System Protections off. Cancel to keep opening the app normally.
+      For ongoing access, choose Always for \(app.name) only in System Settings. Ask First gives temporary access. Leave control of your entire Mac off.
       """
     alert.addButton(withTitle: "Cancel")
     alert.addButton(withTitle: "Request App Access…")
@@ -29,7 +29,42 @@ final class AppActions {
     guard alert.runModal() == .alertSecondButtonReturn, model.pinned.contains(app.id) else {
       return
     }
-    model.menuAccess.request(for: app.id) { MenuAction.hasAccess(to: $0, prompt: true) }
+    let access = model.menuAccess
+    access.request(for: app.id) { MenuAction.hasAccess(to: $0, prompt: true) }
+    guard access.pending.contains(app.id) else { return }
+
+    let setup = NSAlert()
+    setup.messageText = "Finish setting up \(app.name)"
+    setup.informativeText = """
+      If you approved temporary access, click Done.
+
+      For ongoing access, open Privacy & Security › System & App Protection Override in System Settings. Click ⓘ next to Pocket Bar. If it’s missing, click +, select Pocket Bar, then Choose Apps.
+
+      Add only \(app.name), choose Always, then return to Pocket Bar.
+      """
+    setup.addButton(withTitle: "Open System Settings…")
+    setup.addButton(withTitle: "Done")
+    setup.addButton(withTitle: "Cancel")
+    switch setup.runModal() {
+    case .alertFirstButtonReturn:
+      if let url = URL(
+        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension")
+      {
+        NSWorkspace.shared.open(url)
+      }
+    case .alertSecondButtonReturn:
+      access.resolveRequests { MenuAction.hasAccess(to: $0, prompt: false) }
+    default:
+      access.useOpenApp(for: app.id)
+    }
+  }
+
+  static func openMenuBarSettings() -> Bool {
+    guard
+      let url = URL(
+        string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension")
+    else { return false }
+    return NSWorkspace.shared.open(url)
   }
 
   func open(_ app: AppItem) {
@@ -71,10 +106,14 @@ final class AppActions {
       case .unavailable:
         let alert = NSAlert()
         alert.messageText = "No accessible menu for \(app.name)"
-        alert.informativeText = "You can open the app directly."
-        alert.addButton(withTitle: "Open App")
+        alert.informativeText = """
+          Pocket Bar has access to \(app.name), but couldn’t press its menu bar icon.
+
+          Click the original icon in the menu bar. If it’s hidden, turn on \(app.name) in System Settings › Menu Bar.
+          """
+        alert.addButton(withTitle: "Menu Bar Settings…")
         alert.addButton(withTitle: "Dismiss")
-        if alert.runModal() == .alertFirstButtonReturn { open(app) }
+        if alert.runModal() == .alertFirstButtonReturn { _ = Self.openMenuBarSettings() }
       }
     }
   }
