@@ -37,4 +37,4 @@ draft:
 		{ echo "The GitHub tag $(TAG) must point to this commit." >&2; exit 1; }
 	$(MAKE) release
 	gh release create "$(TAG)" --repo "$(REPO)" --verify-tag --draft --title "Pocket Bar $(VERSION)" \
-		--notes-from-tag "$(ZIP)" "$(DIST)/appcast.xml"
+		--notes "$$(git tag --list "$(TAG)" --format='%(contents)')" "$(ZIP)" "$(DIST)/appcast.xml"
