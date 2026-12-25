@@ -13,11 +13,13 @@ Review both lists and add missing user-visible changes to [Unreleased](../CHANGE
 1. Set `CFBundleShortVersionString` in `Info.plist` to the release version and increase the integer `CFBundleVersion`. Sparkle compares the build numbers. Keep the bundle identifier and public key unchanged.
 2. Move the reviewed changes under `## [Unreleased]` to a dated heading such as `## [1.1.0] - 2026-12-24`. Update the comparison links at the bottom of the changelog.
 3. Run `make notes` to preview the dated entry Sparkle shows. Run `make github-notes` to see the same entry with the version comparison and expandable [first-launch instructions](../README.md#open-pocket-bar-for-the-first-time). Run `make check`, review the changes, then commit and push them.
-4. To rehearse on GitHub, choose **Actions › Release › Run workflow** on the reviewed branch. The [workflow](../.github/workflows/release.yml) runs the checks on Apple silicon and saves the ZIP and notes as the `pocket-bar` artifact. It skips signing updates and publishing.
+4. To rehearse on GitHub, choose **Actions › Release › Run workflow** on the reviewed branch. The [workflow](../.github/workflows/release.yml) runs the same build on Apple silicon and saves the ZIP and notes as the `pocket-bar` artifact. A manual run has read-only repository access and skips signing updates and publishing.
 
 ## Push a tag to publish
 
-Create an annotated tag on the reviewed commit with `v` followed by the exact version in `Info.plist`. **Pushing the tag publishes a stable release automatically.** GitHub builds the app from that tag, checks it and packages it. The publish job requires a higher build number than the live feed. It signs the ZIP and feed, embeds the changelog entry in the feed and publishes both assets with the GitHub release notes.
+Create an annotated tag on the reviewed commit with `v` followed by the exact version in `Info.plist`. **Pushing the tag publishes a stable release automatically.** One GitHub-hosted Mac checks the build number against the live feed, builds and tests the app, signs the ZIP and feed, and publishes both assets with the release notes.
+
+If GitHub cannot assign a Mac, [Retry an Unassigned Release](../.github/workflows/retry-release.yml) retries the unstarted job once. If capacity is still unavailable, rerun the failed job in GitHub Actions when capacity returns. Keep signing on GitHub. Do not use the local Keychain as a fallback.
 
 Only the signing step uses `SPARKLE_PRIVATE_KEY` in the GitHub `release` environment. Keep that environment restricted to tags matching `v*.*.*`. Keep a separate backup of the key from the login Keychain account `local.pocketbar.PocketBar`. Losing it can force users to reinstall manually. Sparkle signatures verify updates. The app itself is ad hoc signed and has no Apple notarization.
 
