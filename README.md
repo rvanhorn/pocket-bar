@@ -12,7 +12,7 @@ Pinning an app leaves its original icon alone. Opening apps needs no control per
 
 Pocket Bar requires **macOS 26 or later**. Direct menus require **macOS 27.3 or later**. See the [changelog](CHANGELOG.md) for release notes.
 
-1. On an Apple silicon Mac, [download Pocket Bar 1.1.0](https://github.com/rvanhorn/pocket-bar/releases/download/v1.1.0/PocketBar-1.1.0-arm64.zip).
+1. On an Apple silicon Mac, download the ZIP from the [latest Pocket Bar release](https://github.com/rvanhorn/pocket-bar/releases/latest).
 2. Unzip the archive and move **Pocket Bar.app** to Applications.
 3. Open Pocket Bar and look for the pocket icon in the menu bar. There is no Dock icon.
 
@@ -97,6 +97,6 @@ If you haven’t connected, the connection fails, or an app has no matching reco
 
 Run `make check` to build and sign the release app locally, lint the Swift sources, run the tests, and verify the app bundle. The tests use sample preferences.
 
-After pushing a reviewed release tag, maintainers can run `make draft` to build, sign and upload both files to a GitHub draft. See [Preparing a release](docs/releases.md).
+GitHub Actions builds, checks, signs and publishes each [tagged release](docs/releases.md). The release notes come from the matching version in the [changelog](CHANGELOG.md).
 
 To check a direct menu, try it first with the original icon visible. Hide the icon and try again. Confirm that one click opens the expected menu and the icon stays hidden after dismissal. Relaunch Pocket Bar, repeat the check, then restore the original switch. Quit other menu bar managers during this check.

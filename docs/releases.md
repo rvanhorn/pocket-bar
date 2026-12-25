@@ -2,19 +2,20 @@
 
 Pocket Bar uses the [latest release on GitHub](https://github.com/rvanhorn/pocket-bar/releases/latest) to serve Sparkle’s signed update list, called an appcast. Each entry points to a ZIP on a specific tag. People running 1.0.0 must install their first update manually.
 
-## Build and upload a draft
+## Prepare the version and notes
 
 1. Set `CFBundleShortVersionString` in `Info.plist` to the release version and increase the integer `CFBundleVersion`. Sparkle compares the build numbers. Keep the bundle identifier and public key unchanged.
-2. Move the unreleased notes in `CHANGELOG.md` under the version heading. Update the download in the README.
-3. Run `make check`, review the changes and commit them. Create an annotated tag named `v` followed by the version. Use the changelog entry as the tag message. Push the reviewed commit and tag.
-4. On an Apple silicon Mac with the signing key and an authenticated GitHub CLI, run `make draft`. It checks the working tree and GitHub tag, runs `make release`, and attaches the signed ZIP and `appcast.xml` to a draft with the tag message as its notes. The current public release stays live.
+2. Move the changes under `## [Unreleased]` in the [changelog](../CHANGELOG.md) to a new heading such as `## [1.1.0] - 2026-12-24`. Update the comparison links at the bottom. Group user-visible changes under Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty groups.
+3. Run `make notes` to preview the release notes. Run `make check`, review the changes, then commit and push them.
+4. To rehearse on GitHub, choose **Actions › Release › Run workflow** on the reviewed branch. The [workflow](../.github/workflows/release.yml) runs the checks on Apple silicon and saves the ZIP and notes as the `pocket-bar` artifact. It skips signing updates and publishing.
 
-For local packaging alone, run `make release`. It runs `make check`, archives the app and signs both files with Sparkle’s `generate_appcast`. Move any earlier `.build/PocketBar-<version>/` aside before rebuilding the same version. macOS may ask for Keychain access during release signing. Ordinary builds and update checks need no signing key.
+## Push a tag to publish
 
-The private update key lives in the login Keychain under the account `local.pocketbar.PocketBar`. Keep a secure backup separate from the repository. Losing the key can force users to reinstall manually. Sparkle signatures verify updates. The app itself is ad hoc signed and has no Apple notarization.
+Create an annotated tag on the reviewed commit with `v` followed by the exact version in `Info.plist`. **Pushing the tag publishes a stable release automatically.** GitHub builds the app from that tag, checks it and packages it. The publish job requires a higher build number than the live feed. It signs the ZIP and feed, embeds the changelog entry in the feed and publishes both assets with the same notes on GitHub.
 
-## Publish the reviewed build
+Only the signing step uses `SPARKLE_PRIVATE_KEY` in the GitHub `release` environment. Keep that environment restricted to tags matching `v*.*.*`. Keep a separate backup of the key from the login Keychain account `local.pocketbar.PocketBar`. Losing it can force users to reinstall manually. Sparkle signatures verify updates. The app itself is ad hoc signed and has no Apple notarization.
 
-1. Review the draft notes and both attachments. Check that `appcast.xml` names the right bundle, build, version and tagged ZIP URL.
-2. Publish the draft as the latest stable release. Download [the public feed](https://github.com/rvanhorn/pocket-bar/releases/latest/download/appcast.xml) and the ZIP it names. Compare each with its local file using `cmp`.
-3. From an older build with Sparkle, choose **Check for Updates…**. Confirm the offered version and that the app reopens with the same pins after installation.
+## Verify the release
+
+1. Check the notes and both downloads on GitHub. Confirm that the [public feed](https://github.com/rvanhorn/pocket-bar/releases/latest/download/appcast.xml) names the right bundle, build, version and tagged ZIP URL.
+2. From an older build with Sparkle, choose **Check for Updates…**. Confirm the offered version and that the app reopens with the same pins after installation.

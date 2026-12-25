@@ -1,12 +1,9 @@
 APP = .build/Pocket Bar.app
 SPARKLE = .build/artifacts/sparkle/Sparkle
 VERSION = $(shell plutil -extract CFBundleShortVersionString raw Info.plist)
-DIST = .build/PocketBar-$(VERSION)
-ZIP = $(DIST)/PocketBar-$(VERSION)-arm64.zip
-REPO = rvanhorn/pocket-bar
-TAG = v$(VERSION)
+DIST = .build/archive
 
-.PHONY: app check release draft
+.PHONY: app check archive notes
 app:
 	swift build -c release --product PocketBar -Xswiftc -warnings-as-errors -Xlinker -rpath -Xlinker @executable_path/../Frameworks
 	mkdir -p "$(APP)"/Contents/MacOS "$(APP)"/Contents/Resources
@@ -23,18 +20,15 @@ check: app
 	plutil -lint "$(APP)"/Contents/Info.plist
 	codesign --verify --deep --strict --verbose "$(APP)"
 
-release: check
+archive: check
 	lipo -verify_arch arm64 "$(APP)"/Contents/MacOS/PocketBar
-	mkdir "$(DIST)"
-	ditto -c -k --norsrc --keepParent "$(APP)" "$(ZIP)"
-	$(SPARKLE)/bin/generate_appcast --account local.pocketbar.PocketBar --maximum-deltas 0 \
-		--download-url-prefix "https://github.com/$(REPO)/releases/download/$(TAG)/" "$(DIST)"
-	xmllint --xpath '/rss/channel/item/enclosure/@*[local-name()="edSignature" and string-length(.) > 0]' "$(DIST)/appcast.xml"
+	mkdir -p "$(DIST)"
+	ditto -c -k --norsrc --keepParent "$(APP)" "$(DIST)/PocketBar-$(VERSION)-arm64.zip"
 
-draft:
-	@test -z "$$(git status --porcelain)" || { echo "Commit changes before drafting $(TAG)." >&2; exit 1; }
-	@test "$$(git rev-parse HEAD)" = "$$(gh api repos/$(REPO)/commits/$(TAG) --jq .sha)" || \
-		{ echo "The GitHub tag $(TAG) must point to this commit." >&2; exit 1; }
-	$(MAKE) release
-	gh release create "$(TAG)" --repo "$(REPO)" --verify-tag --draft --title "Pocket Bar $(VERSION)" \
-		--notes "$$(git tag --list "$(TAG)" --format='%(contents)')" "$(ZIP)" "$(DIST)/appcast.xml"
+notes:
+	@awk -v version="[$(VERSION)]" '\
+		/^## / { active = ($$2 == version && $$3 == "-"); next } \
+		/^\[.*\]: / { active = 0 } \
+		active && NF { if (found && blank) print ""; print; found = 1 } \
+		{ blank = !NF } \
+		END { if (!found) exit 1 }' CHANGELOG.md

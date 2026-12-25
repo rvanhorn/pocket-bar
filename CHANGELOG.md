@@ -1,24 +1,27 @@
-# Pocket Bar changelog
+# Changelog
 
-## 1.1.0
+## [Unreleased]
 
-Pocket Bar can now update itself from the latest stable GitHub release.
+## [1.1.0] - 2026-12-24
 
-**Upgrading from 1.0.0?** Download `PocketBar-1.1.0-arm64.zip`, unzip it, quit Pocket Bar and replace the app in Applications. Reopen it and confirm **Settings › About** shows **1.1.0 (3)**. Your pins and settings carry over. If you use direct menus, check Accessibility access after the upgrade.
+Upgrading from 1.0.0 requires a [one-time manual update](https://github.com/rvanhorn/pocket-bar/blob/v1.1.0/README.md#update-an-installed-copy). Your pins and settings carry over.
 
-- Right-click the menu bar icon and choose **Check for Updates…** to check at any time.
-- Choose **Automatic Updates** to turn checks off, get notified about new versions, or download and install updates automatically.
-- Pocket Bar verifies signatures on the update list and the downloaded archive before unpacking it.
+### Added
 
-The download requires an Apple silicon Mac running macOS 26 or later. Direct menus require macOS 27.3 or later. The app is ad hoc signed and has no Apple notarization. macOS may block it on first launch.
+- Right-click the pocket icon and choose **Check for Updates…** to get the latest stable release from GitHub.
+- Choose **Off**, **Check Only**, or **Download and Install** under **Automatic Updates**.
+- Pocket Bar verifies signatures on the update list and the downloaded ZIP before unpacking it.
 
-## 1.0.0
+## [1.0.0] - 2026-12-24
 
-Pocket Bar’s first release runs on macOS 26 or later. The download is for Apple silicon Macs.
+### Added
 
-- Pin apps in order and open them from one menu bar icon. Choose a strip or grid and preview changes as you adjust placement, icons, background and dismissal timing.
-- On macOS 27.3 or later, open a supported app’s menu directly with permission for that app. Opening apps normally needs no Accessibility access.
-- Connect to Control Center to see which original icons are hidden. Pocket Bar keeps known hidden shortcuts pinned until you restore their icons in System Settings.
-- Bring over Foldbar settings on first launch if you have no existing Pocket Bar settings.
+- Pin apps in order and open them from one menu bar icon on macOS 26 or later.
+- Preview a strip or grid as you adjust its placement, icons, background and dismissal timing.
+- On macOS 27.3 or later, open a supported app’s menu directly with permission for that app.
+- Connect to Control Center to see hidden icons and keep their shortcuts pinned until you restore the icons.
+- Import Foldbar settings on first launch if you have no existing Pocket Bar settings.
 
-To upgrade, quit Pocket Bar and replace the app in Applications. This release requires manual updates.
+[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/rvanhorn/pocket-bar/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/rvanhorn/pocket-bar/releases/tag/v1.0.0
