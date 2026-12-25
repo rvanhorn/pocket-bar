@@ -6,7 +6,6 @@ struct AboutView: View {
   var body: some View {
     let info = Bundle.main.infoDictionary
     let version = info?["CFBundleShortVersionString"] as? String
-    let build = info?["CFBundleVersion"] as? String
     let built = info?["PocketBarBuildTime"] as? TimeInterval
     return ScrollView {
       VStack(spacing: 8) {
@@ -22,8 +21,7 @@ struct AboutView: View {
           HStack {
             Text("Version")
             Spacer()
-            Text(version.map { v in v + (build.map { " (\($0))" } ?? "") } ?? "—").foregroundStyle(
-              .secondary)
+            Text(version ?? "—").foregroundStyle(.secondary)
           }
           Divider()
           HStack {
