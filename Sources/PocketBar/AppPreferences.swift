@@ -22,10 +22,22 @@ enum Placement: String, CaseIterable {
 
   var title: LocalizedStringKey {
     switch self {
-    case .below: "Below the icon"
-    case .inline: "Beside the icon"
-    case .left: "Left edge"
-    case .right: "Right edge"
+    case .below: "Below the Icon"
+    case .inline: "Beside the Icon"
+    case .left: "Left Edge"
+    case .right: "Right Edge"
+    }
+  }
+}
+
+enum Arrangement: CaseIterable {
+  case strip, horizontalGrid, verticalGrid
+
+  var title: LocalizedStringKey {
+    switch self {
+    case .strip: "Strip"
+    case .horizontalGrid: "Horizontal Grid"
+    case .verticalGrid: "Vertical Grid"
     }
   }
 }
@@ -37,9 +49,9 @@ enum Dismissal: String, CaseIterable {
 
   var title: LocalizedStringKey {
     switch self {
-    case .outside: "Click outside"
-    case .delay: "After a delay"
-    case .manual: "Keep open"
+    case .outside: "Click Outside"
+    case .delay: "After a Delay"
+    case .manual: "Keep Open"
     }
   }
 }
@@ -53,7 +65,13 @@ final class AppPreferences {
     didSet { defaults.set(dismissalDelaySeconds, forKey: "seconds") }
   }
   var slidesIntoPlace: Bool { didSet { defaults.set(slidesIntoPlace, forKey: "slide") } }
-  var usesGridLayout: Bool { didSet { defaults.set(usesGridLayout, forKey: "grid") } }
+  var arrangement: Arrangement {
+    didSet {
+      defaults.set(usesGridLayout, forKey: "grid")
+      defaults.set(arrangement == .verticalGrid, forKey: "verticalGrid")
+    }
+  }
+  var usesGridLayout: Bool { arrangement != .strip }
   var showsRunningAppsOnly: Bool {
     didSet { defaults.set(showsRunningAppsOnly, forKey: "activeOnly") }
   }
@@ -99,7 +117,9 @@ final class AppPreferences {
     dismissal = Dismissal(rawValue: settings.string(forKey: "dismissal") ?? "") ?? .outside
     dismissalDelaySeconds = min(60, max(1, settings.object(forKey: "seconds") as? Int ?? 3))
     slidesIntoPlace = settings.object(forKey: "slide") as? Bool ?? true
-    usesGridLayout = settings.bool(forKey: "grid")
+    arrangement =
+      !settings.bool(forKey: "grid")
+      ? .strip : settings.bool(forKey: "verticalGrid") ? .verticalGrid : .horizontalGrid
     showsRunningAppsOnly = settings.object(forKey: "activeOnly") as? Bool ?? true
     iconSize = min(48, max(20, settings.object(forKey: "iconSize") as? Double ?? 32))
     usesMonochromeIcons = settings.bool(forKey: "monochrome")

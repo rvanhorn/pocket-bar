@@ -10,10 +10,9 @@ struct PanelSettingsView: View {
         Picker("Open Tray", selection: $model.placement) {
           ForEach(Placement.allCases, id: \.self) { Text($0.title) }
         }
-        Picker("Arrangement", selection: $model.usesGridLayout) {
-          Text("Strip").tag(false)
-          Text("Grid").tag(true)
-        }.pickerStyle(.segmented)
+        Picker("Arrangement", selection: $model.arrangement) {
+          ForEach(Arrangement.allCases, id: \.self) { Text($0.title) }
+        }
         Toggle("Slide Into Place", isOn: $model.slidesIntoPlace).toggleStyle(SettingsSwitchStyle())
         Picker("Icon Style", selection: $model.usesMonochromeIcons) {
           Text("Original").tag(false)
@@ -31,13 +30,21 @@ struct PanelSettingsView: View {
         Picker("Material", selection: $model.material) {
           ForEach(TrayMaterial.allCases, id: \.self) { Text($0.title) }
         }.pickerStyle(.segmented)
-        ColorPicker(
-          model.material == .color ? "Color" : "Tint", selection: $model.tint,
-          supportsOpacity: false)
+        HStack(spacing: 12) {
+          let title = model.material == .color ? "Color" : "Tint"
+          Text(title)
+          Spacer()
+          ColorPicker(title, selection: $model.tint, supportsOpacity: false).labelsHidden()
+        }
         HStack(spacing: 12) {
           Text("Transparency")
           Spacer()
-          Slider(value: $model.transparency, in: 0...1, step: 0.01).frame(maxWidth: 216)
+          // A slider with a step draws a tick for each one, and 100 ticks merge into a line.
+          Slider(
+            value: Binding(
+              get: { model.transparency },
+              set: { model.transparency = ($0 * 100).rounded() / 100 }), in: 0...1
+          ).frame(maxWidth: 216)
             .accessibilityLabel("Background transparency")
           Text(model.transparency, format: .percent.precision(.fractionLength(0)))
             .monospacedDigit().frame(width: 48, alignment: .trailing)

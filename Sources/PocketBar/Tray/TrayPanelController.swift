@@ -72,15 +72,15 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
     let frame = screen.visibleFrame.insetBy(dx: 8, dy: 8)
     let edge = model.placement == .left || model.placement == .right
     let maxRows = max(1, Int((frame.height - 20) / model.pitch))
-    let limit =
-      model.usesGridLayout ? 4 : (edge ? 1 : max(1, Int((frame.width - 20) / model.pitch)))
-    let count = model.tray.count
-    let columns = min(count + 1, limit)
-    let rows = min(count / columns + 1, maxRows)
-    let size = NSSize(
-      width: CGFloat(columns) * model.pitch + 20, height: CGFloat(rows) * model.pitch + 20)
+    let maxColumns = max(1, Int((frame.width - 20) / model.pitch))
+    let fillsColumns = model.arrangement == .verticalGrid
+    let layout = TrayLayout(
+      lineLimit: model.usesGridLayout ? 4 : (edge ? 1 : maxColumns),
+      maxLines: fillsColumns ? maxColumns : maxRows, fillsColumns: fillsColumns)
+    let icons = layout.size(of: layout.grid(count: model.tray.count, pitch: model.pitch))
+    let size = NSSize(width: icons.width + 20, height: icons.height + 20)
     let view = TrayView(
-      model: model, interaction: interaction, columnLimit: limit, maxRows: maxRows,
+      model: model, interaction: interaction, layout: layout,
       press: { [weak self] app in self?.press(app) },
       open: { [weak self] app in
         guard let self else { return }
@@ -100,9 +100,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
       dragEnded: { [weak self] in self?.scheduleClose() },
       resize: { [weak self] in self?.refresh() })
     if let host = panel.contentView as? NSHostingView<TrayView> {
-      if host.rootView.columnLimit != limit || host.rootView.maxRows != maxRows {
-        host.rootView = view
-      }
+      if host.rootView.layout != layout { host.rootView = view }
     } else {
       let host = NSHostingView(rootView: view)
       host.sizingOptions = []
@@ -183,9 +181,7 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
       return false
     default: return false
     }
-    let grid = TrayGrid(
-      columns: min(apps.count + 1, host.rootView.columnLimit), count: apps.count,
-      pitch: model.pitch)
+    let grid = host.rootView.layout.grid(count: apps.count, pitch: model.pitch)
     highlight(current.map { grid.slot(from: $0, moving: direction) } ?? 0)
     scheduleClose()
     return true

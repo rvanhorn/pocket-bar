@@ -4,13 +4,18 @@
 
 ## [1.2.1] - 2026-12-25
 
-Pocket Bar now explains how to finish setting up a direct menu and what to do when an app’s menu won’t open.
+You can now arrange your tray in a vertical grid. Pocket Bar also explains how to finish setting up a direct menu and what to do when an app’s menu won’t open.
+
+### Added
+
+- Choose **Vertical Grid** beside **Arrangement** in **Settings › Panel** to fill columns of four from top to bottom. The earlier grid is now called **Horizontal Grid**.
 
 ### Changed
 
 - If an app still needs access after you request a direct menu, Pocket Bar shows the remaining steps and a button to open System Settings.
 - If Pocket Bar can’t press an app’s menu bar icon, choose **Menu Bar Settings…** to show the original icon. This replaces the **Open App** button in that message.
 - The [guide](https://github.com/rvanhorn/pocket-bar/blob/v1.2.1/docs/guide.md) now covers dragging icons, the tray shortcut and **Launch at Login**.
+- Buttons, switches and labels in Settings line up, and the bottom bar keeps its height on every page.
 
 ## [1.2.0] - 2026-12-25
 

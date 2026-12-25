@@ -5,8 +5,7 @@ struct TrayView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   let model: AppPreferences
   let interaction: TrayInteraction
-  let columnLimit: Int
-  let maxRows: Int
+  let layout: TrayLayout
   let press: (AppItem) -> Void
   let open: (AppItem) -> Void
   let enableMenu: (AppItem) -> Void
@@ -17,23 +16,23 @@ struct TrayView: View {
 
   var body: some View {
     let apps = model.tray
-    let columns = min(apps.count + 1, columnLimit)
-    let rows = apps.count / columns + 1
-    let pitch = model.pitch
+    let grid = layout.grid(count: apps.count, pitch: model.pitch)
+    let size = layout.size(of: grid)
     let highlighted = interaction.highlighted.map { min($0, apps.count) }
-    let icons = icons(for: apps, columns: columns, highlighted: highlighted)
+    let icons = icons(for: apps, in: grid, highlighted: highlighted)
     Group {
-      if rows > maxRows {
+      if grid.lines > layout.maxLines {
         ScrollViewReader { proxy in
-          ScrollView { icons }.onChange(of: highlighted) { _, slot in
-            if let slot { proxy.scrollTo(slot < apps.count ? apps[slot].id : "add") }
-          }
+          ScrollView(layout.fillsColumns ? .horizontal : .vertical) { icons }
+            .onChange(of: highlighted) { _, slot in
+              if let slot { proxy.scrollTo(slot < apps.count ? apps[slot].id : "add") }
+            }
         }
       } else {
         icons
       }
     }
-    .frame(width: CGFloat(columns) * pitch, height: CGFloat(min(rows, maxRows)) * pitch)
+    .frame(width: size.width, height: size.height)
     .padding(10)
     .background {
       let shape = RoundedRectangle(cornerRadius: 21)
@@ -67,12 +66,23 @@ struct TrayView: View {
     }
   }
 
-  private func icons(for apps: [AppItem], columns: Int, highlighted: Int?) -> some View {
-    let pitch = model.pitch
-    let grid = TrayGrid(columns: columns, count: apps.count, pitch: pitch)
-    return LazyVGrid(
-      columns: Array(repeating: GridItem(.fixed(pitch), spacing: 0), count: columns), spacing: 0
-    ) {
+  private func icons(for apps: [AppItem], in grid: TrayGrid, highlighted: Int?) -> some View {
+    let line = Array(repeating: GridItem(.fixed(grid.pitch), spacing: 0), count: grid.line)
+    let slots = slots(for: apps, in: grid, highlighted: highlighted)
+    return Group {
+      if grid.fillsColumns {
+        LazyHGrid(rows: line, spacing: 0) { slots }
+      } else {
+        LazyVGrid(columns: line, spacing: 0) { slots }
+      }
+    }
+    .coordinateSpace(.named("tray"))
+  }
+
+  private func slots(for apps: [AppItem], in grid: TrayGrid, highlighted: Int?) -> some View {
+    let pitch = grid.pitch
+    let movesVertically = grid.fillsColumns || grid.line == 1
+    return Group {
       ForEach(Array(apps.enumerated()), id: \.element.id) { slot, app in
         let dragging = interaction.draggedID == app.id
         let direct = model.menuAccess.enabled.contains(app.id)
@@ -111,10 +121,10 @@ struct TrayView: View {
         .zIndex(dragging ? 1 : 0)
         .contextMenu {
           Button("Open \(app.name)") { open(app) }
-          Button(columns == 1 ? "Move Up" : "Move Left") {
+          Button(movesVertically ? "Move Up" : "Move Left") {
             model.movePin(app.id, onto: apps[slot - 1].id)
           }.disabled(slot == 0)
-          Button(columns == 1 ? "Move Down" : "Move Right") {
+          Button(movesVertically ? "Move Down" : "Move Right") {
             model.movePin(app.id, onto: apps[slot + 1].id)
           }.disabled(slot == apps.count - 1)
           if !direct && MenuAction.accessOptions(for: app.id, prompt: false) != nil {
@@ -141,7 +151,6 @@ struct TrayView: View {
           .contentShape(Rectangle())
       }.buttonStyle(.plain).help("Choose apps").accessibilityLabel("Choose apps").id("add")
     }
-    .coordinateSpace(.named("tray"))
   }
 }
 

@@ -4,7 +4,7 @@
 
 1. Start the apps you want to pin. Pocket Bar opens **Menu Bar Items** when you have no pins.
 2. Search for an app and turn on **In Tray**. New pins go to the end of the tray.
-3. Click **Preview Tray** to try a shortcut. Drag an icon to move it, or right-click it and choose **Move Left** or **Move Right**. In a vertical strip, these are **Move Up** and **Move Down**. Use **+** to return to the app list.
+3. Click **Preview Tray** to try a shortcut. Drag an icon to move it, or right-click it and choose **Move Left** or **Move Right**. In a vertical strip or grid, these are **Move Up** and **Move Down**. Use **+** to return to the app list.
 4. Right-click Pocket Bar’s menu bar icon to open **Settings** or quit.
 
 <p align="center">
@@ -12,9 +12,9 @@
   <img src="screenshots/panel.png" width="48%" alt="Panel settings for tray placement, animation and layout">
 </p>
 
-Turn on **Show inactive apps** to include stopped pins and apps known to Control Center. Pocket Bar discovers running third-party apps and leaves out Apple apps and nested helpers. A known helper can keep its parent app visible in the tray. Click **Preview Tray** to keep the tray visible as you adjust the settings. Click **Stop Preview** to finish.
+Turn on **Show Inactive Apps** to include stopped pins and apps known to Control Center. Pocket Bar discovers running third-party apps and leaves out Apple apps and nested helpers. A known helper can keep its parent app visible in the tray. Click **Preview Tray** to keep the tray visible as you adjust the settings. Click **Stop Preview** to finish.
 
-In **Panel**, choose a strip or a grid of up to four columns. Place the tray below or beside the menu bar icon, or along either edge of the display. A strip runs vertically at the left or right edge. Choose original or monochrome icons, adjust their size, then set the background material, tint and transparency. Reduce Motion turns off the slide animation. Reduce Transparency uses an opaque system background and preserves your background choices for later.
+In **Panel**, choose a strip, a horizontal grid that fills rows of four or a vertical grid that fills columns of four. Place the tray below or beside the menu bar icon, or along either edge of the display. A strip runs vertically at the left or right edge. Choose original or monochrome icons, adjust their size, then set the background material, tint and transparency. Reduce Motion turns off the slide animation. Reduce Transparency uses an opaque system background and preserves your background choices for later.
 
 <p align="center">
   <img src="screenshots/grid.png" width="210" alt="The same shortcuts arranged in two rows of four, including the plus button">

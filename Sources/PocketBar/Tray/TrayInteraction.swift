@@ -1,35 +1,61 @@
 import Observation
 import SwiftUI
 
+/// A line is a row, or a column when the tray fills columns first.
+struct TrayLayout: Equatable {
+  let lineLimit: Int
+  /// The lines shown before the tray scrolls.
+  let maxLines: Int
+  let fillsColumns: Bool
+
+  func grid(count: Int, pitch: CGFloat) -> TrayGrid {
+    TrayGrid(
+      line: min(count + 1, lineLimit), count: count, pitch: pitch, fillsColumns: fillsColumns)
+  }
+
+  func size(of grid: TrayGrid) -> CGSize {
+    let length = CGFloat(grid.line) * grid.pitch
+    let depth = CGFloat(min(grid.lines, maxLines)) * grid.pitch
+    return fillsColumns
+      ? CGSize(width: depth, height: length) : CGSize(width: length, height: depth)
+  }
+}
+
 struct TrayGrid {
-  let columns: Int
+  let line: Int
   let count: Int
   let pitch: CGFloat
+  let fillsColumns: Bool
+
+  /// The add button takes the slot after the last app.
+  var lines: Int { count / line + 1 }
 
   func center(of slot: Int) -> CGPoint {
-    CGPoint(
-      x: (CGFloat(slot % columns) + 0.5) * pitch, y: (CGFloat(slot / columns) + 0.5) * pitch)
+    let along = (CGFloat(slot % line) + 0.5) * pitch
+    let across = (CGFloat(slot / line) + 0.5) * pitch
+    return fillsColumns ? CGPoint(x: across, y: along) : CGPoint(x: along, y: across)
   }
 
   func slot(at point: CGPoint) -> Int {
-    let column = min(columns - 1, max(0, Int(point.x / pitch)))
-    let row = max(0, Int(point.y / pitch))
-    return min(count - 1, row * columns + column)
+    let (along, across) = fillsColumns ? (point.y, point.x) : (point.x, point.y)
+    let place = min(line - 1, max(0, Int(along / pitch)))
+    return min(count - 1, max(0, Int(across / pitch)) * line + place)
   }
 
   /// Moves over the apps and the add button after them, and stops at the ends.
   func slot(from slot: Int, moving direction: MoveCommandDirection) -> Int {
     switch direction {
-    case .left: return max(0, slot - 1)
-    case .right: return min(count, slot + 1)
-    case .up: return slot >= columns ? slot - columns : slot
-    case .down: return slot / columns < count / columns ? min(count, slot + columns) : slot
-    @unknown default: return slot
+    case fillsColumns ? .up : .left: return max(0, slot - 1)
+    case fillsColumns ? .down : .right: return min(count, slot + 1)
+    case fillsColumns ? .left : .up: return slot >= line ? slot - line : slot
+    case fillsColumns ? .right : .down:
+      return slot / line < count / line ? min(count, slot + line) : slot
+    default: return slot
     }
   }
 
   func clamped(_ point: CGPoint) -> CGPoint {
-    let last = center(of: count / columns * columns + columns - 1)
+    let last = center(of: lines * line - 1)
     return CGPoint(
       x: min(last.x, max(pitch / 2, point.x)), y: min(last.y, max(pitch / 2, point.y)))
   }

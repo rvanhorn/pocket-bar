@@ -37,7 +37,9 @@ Use macOS text styles. Keep names in the settings list. Give each tray button a 
 
 On 2026-12-25 the owner chose Open Tray for the Pocket Bar link preview. Show the selected menu bar icon above the open tray, with the app name and caption below.
 
-Anchor the tray to the menu bar icon or the chosen edge of its screen. Let people size tray icons from 20 to 48 points with 14 points between icons. Wrap a grid after four columns. Scroll long lists within the screen.
+Anchor the tray to the menu bar icon or the chosen edge of its screen. Let people size tray icons from 20 to 48 points with 14 points between icons. Scroll long lists within the screen.
+
+On 2026-12-25 the owner asked for a vertical grid beside the horizontal one. The horizontal grid fills rows of four and grows down. The vertical grid fills columns of four and grows sideways.
 
 ## Components
 

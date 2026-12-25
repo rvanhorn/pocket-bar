@@ -106,20 +106,21 @@ struct SettingsView: View {
             HStack(spacing: 6) {
               Text("rvanhorn/pocket-bar")
               Image(systemName: "arrow.up.right")
-            }
+            }.foregroundStyle(.tint)
           }
         } else if !selection.previewing {
           Button(action: preview) { Label("Preview Tray", systemImage: "eye") }
             .buttonStyle(.borderedProminent).controlSize(.large)
         }
       }
+      .frame(minHeight: 28)
       .padding(.horizontal, 20).padding(.vertical, 12)
     }
     .frame(minWidth: 500, idealWidth: 600, minHeight: 432, idealHeight: 664)
     .background(Color(nsColor: .windowBackgroundColor))
     .onChange(of: model.placement) { refreshPreview(true) }
     .onChange(of: model.slidesIntoPlace) { refreshPreview(true) }
-    .onChange(of: model.usesGridLayout) { refreshPreview(false) }
+    .onChange(of: model.arrangement) { refreshPreview(false) }
     .onChange(of: model.dismissal) { refreshDismissal() }
     .onChange(of: model.dismissalDelaySeconds) { refreshDismissal() }
     .onChange(of: model.symbol) { refreshPreview(false) }
