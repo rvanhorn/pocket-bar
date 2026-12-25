@@ -128,7 +128,7 @@ final class AppPreferences {
   var pitch: CGFloat { iconSize + 14 }
 
   func needsVisibilityConfirmation(for id: String) -> Bool {
-    connection != .disconnected && allowed[id] == nil
+    allowed[id] == nil
   }
 
   func setPinned(_ value: Bool, for id: String, confirmedVisible: Bool = false) {

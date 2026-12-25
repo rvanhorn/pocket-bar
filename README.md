@@ -8,22 +8,34 @@ Pocket Bar puts your favorite apps behind one icon in the macOS menu bar. Click 
 
 Pinning an app leaves its original icon alone. Opening apps needs no control permission, and Pocket Bar doesn’t use Screen Recording.
 
-## Build and launch Pocket Bar
+## Install Pocket Bar
 
-Pocket Bar runs on **macOS 26 or later**. Building from source requires **Swift 6.2 or later** and the **macOS 27.3 SDK or later**. The project uses SwiftUI and AppKit with no third-party packages.
+Pocket Bar requires **macOS 26 or later**. Direct menus require **macOS 27.3 or later**. See the [changelog](CHANGELOG.md) for release notes.
+
+1. On an Apple silicon Mac, download `PocketBar-1.0.0-arm64.zip` from [GitHub Releases](https://github.com/rvanhorn/pocket-bar/releases/tag/v1.0.0).
+2. Unzip the archive and move **Pocket Bar.app** to Applications.
+3. Open Pocket Bar and look for the pocket icon in the menu bar. There is no Dock icon.
+
+The download is ad hoc signed and has no Apple notarization. macOS may block it on first launch. You can build from source instead.
+
+## Build from source
+
+Building requires **Swift 6.2 or later** and the **macOS 27.3 SDK or later**. The project uses SwiftUI and AppKit with no third-party packages.
 
 ```sh
-git clone https://github.com/rvanhorn/pocket-bar.git
+git clone --branch v1.0.0 https://github.com/rvanhorn/pocket-bar.git
 cd pocket-bar
 make app
 open ".build/Pocket Bar.app"
 ```
 
-Look for Pocket Bar in the menu bar. It has no Dock icon. To keep the app outside the build folder, quit Pocket Bar and copy `.build/Pocket Bar.app` to Applications. Open that copy before granting any permissions. Local builds can change signature, so check Accessibility access again after replacing the app.
+To keep the app outside the build folder, quit Pocket Bar and copy `.build/Pocket Bar.app` to Applications. Open that copy before granting any permissions.
 
 ## Update an installed copy
 
-Quit Pocket Bar and replace the app in the same folder. Keep the bundle identifier `local.pocketbar.PocketBar` to retain the ordered pins, direct-menu choices, appearance, timing and Control Center bookmark. Check macOS permissions after replacing a local build.
+Version 1.0.0 updates manually. Download the [latest release](https://github.com/rvanhorn/pocket-bar/releases/latest), quit Pocket Bar, and replace the app in the same folder. Reopen it and check **Settings › About** for the new version. Check Accessibility access again if you use direct menus.
+
+Pocket Bar keeps your ordered pins, direct-menu choices, appearance, timing and Control Center bookmark under the bundle identifier `local.pocketbar.PocketBar`.
 
 On the first launch after a Foldbar upgrade, Pocket Bar imports the previous settings only if there are no existing Pocket Bar choices. An intentionally empty tray stays empty. The old preferences stay in place. A saved direct-menu choice still requires access to that specific app.
 
@@ -69,7 +81,7 @@ If permission is missing when you return, **Access Needed** lets you retry or ch
 
 To see **Shown** and **Hidden** in Pocket Bar, click **Connect** and select `group.com.apple.controlcenter.plist` in the folder that opens. Pocket Bar remembers that file, reads the status at startup and refreshes it when you return to Settings. A dash means there is no matching record.
 
-If the connection fails, reconnect or check the icon in System Settings before confirming removal. If an app has no matching record, check it manually too. Your confirmation applies to that removal only. A confirmed hidden icon stays pinned until you restore it.
+If you haven’t connected, the connection fails, or an app has no matching record, check the icon in System Settings before confirming removal. Your confirmation applies to that removal only. A confirmed hidden icon stays pinned until you restore it.
 
 ## Check a local build
 

@@ -71,6 +71,12 @@ struct VisibilityTests {
     defer { defaults.removePersistentDomain(forName: suite) }
     let preferences = AppPreferences(defaults: defaults, legacy: [:])
     preferences.setPinned(true, for: target)
+    preferences.setPinned(false, for: target)
+    #expect(preferences.pinned == [target])
+    preferences.setPinned(false, for: target, confirmedVisible: true)
+    #expect(preferences.pinned.isEmpty)
+
+    preferences.setPinned(true, for: target)
     preferences.applyVisibility([target: false])
     preferences.setPinned(false, for: target)
     #expect(preferences.pinned == [target])
