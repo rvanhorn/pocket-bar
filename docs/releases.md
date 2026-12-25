@@ -2,11 +2,17 @@
 
 Pocket Bar uses the [latest release on GitHub](https://github.com/rvanhorn/pocket-bar/releases/latest) to serve Sparkle’s signed update list, called an appcast. Each entry points to a ZIP on a specific tag. People running 1.0.0 must install their first update manually.
 
-## Prepare the version and notes
+## Draft the changelog from commits
+
+Run `make draft-notes` in a checkout with the full history and tags. It reads commits since the highest stable version tag on the current branch. It prints `feat` subjects under Added, `perf` under Changed and `fix` under Fixed. Other commits go to standard error with their short IDs for separate review. The command leaves `CHANGELOG.md` alone.
+
+Review both lists and add missing user-visible changes to [Unreleased](../CHANGELOG.md#unreleased). Combine related commits and describe what people can do now. Put the main benefit first, then any action an upgrade requires. Use Added, Changed, Deprecated, Removed, Fixed or Security for the details. Omit empty groups.
+
+## Prepare the version and preview both notes
 
 1. Set `CFBundleShortVersionString` in `Info.plist` to the release version and increase the integer `CFBundleVersion`. Sparkle compares the build numbers. Keep the bundle identifier and public key unchanged.
-2. Move the changes under `## [Unreleased]` in the [changelog](../CHANGELOG.md) to a new heading such as `## [1.1.0] - 2026-12-24`. Update the comparison links at the bottom. Group user-visible changes under Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty groups.
-3. Run `make github-notes` to preview the GitHub release. It appends the [first-launch instructions](../README.md#open-pocket-bar-for-the-first-time) from the README to the changelog entry. Run `make notes` to preview just the changelog entry that Sparkle shows. Run `make check`, review the changes, then commit and push them.
+2. Move the reviewed changes under `## [Unreleased]` to a dated heading such as `## [1.1.0] - 2026-12-24`. Update the comparison links at the bottom of the changelog.
+3. Run `make notes` to preview the dated entry Sparkle shows. Run `make github-notes` to see the same entry with the version comparison and expandable [first-launch instructions](../README.md#open-pocket-bar-for-the-first-time). Run `make check`, review the changes, then commit and push them.
 4. To rehearse on GitHub, choose **Actions › Release › Run workflow** on the reviewed branch. The [workflow](../.github/workflows/release.yml) runs the checks on Apple silicon and saves the ZIP and notes as the `pocket-bar` artifact. It skips signing updates and publishing.
 
 ## Push a tag to publish

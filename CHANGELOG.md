@@ -2,15 +2,22 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Pocket Bar has a new pocket and chevron icon in Applications and **Settings › About**.
+- **Settings › About** now shows the version without the build number.
+
 ## [1.1.0] - 2026-12-24
 
-Upgrading from 1.0.0 requires a [one-time manual update](https://github.com/rvanhorn/pocket-bar/blob/v1.1.0/README.md#update-an-installed-copy). Your pins and settings carry over.
+Pocket Bar can now check for updates and install them when you quit.
+
+**Upgrading from 1.0.0?** [Install this update manually](https://github.com/rvanhorn/pocket-bar/blob/v1.1.0/README.md#update-an-installed-copy). Your pins and settings carry over.
 
 ### Added
 
-- Right-click the pocket icon and choose **Check for Updates…** to get the latest stable release from GitHub.
-- Choose **Off**, **Check Only**, or **Download and Install** under **Automatic Updates**.
-- Pocket Bar verifies signatures on the update list and the downloaded ZIP before unpacking it.
+- To check now, right-click the pocket icon and choose **Check for Updates…**.
+- Under **Automatic Updates**, choose **Check Only** for notifications, **Download and Install** for automatic updates, or **Off** to check manually.
+- Pocket Bar verifies the signatures on the update list and ZIP before unpacking the app.
 
 ## [1.0.0] - 2026-12-24
 

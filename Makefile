@@ -3,7 +3,7 @@ SPARKLE = .build/artifacts/sparkle/Sparkle
 VERSION = $(shell plutil -extract CFBundleShortVersionString raw Info.plist)
 DIST = .build/archive
 
-.PHONY: app check archive notes github-notes
+.PHONY: app check archive draft-notes notes github-notes
 app:
 	swift build -c release --product PocketBar -Xswiftc -warnings-as-errors -Xlinker -rpath -Xlinker @executable_path/../Frameworks
 	mkdir -p "$(APP)"/Contents/MacOS "$(APP)"/Contents/Resources
@@ -26,6 +26,9 @@ archive: check
 	mkdir -p "$(DIST)"
 	ditto -c -k --norsrc --keepParent "$(APP)" "$(DIST)/PocketBar-$(VERSION)-arm64.zip"
 
+draft-notes:
+	@bash scripts/draft-notes.sh
+
 notes:
 	@awk -v version="[$(VERSION)]" '\
 		/^## / { active = ($$2 == version && $$3 == "-"); next } \
@@ -35,8 +38,4 @@ notes:
 		END { if (!found) exit 1 }' CHANGELOG.md
 
 github-notes: notes
-	@awk '\
-		/^### Open Pocket Bar for the first time$$/ { active = 1; print ""; print; next } \
-		active && /^#/ { exit } \
-		active { print; if (index($$0, "Open Anyway")) found = 1 } \
-		END { if (!found) exit 1 }' README.md
+	@awk -v ref="[$(VERSION)]:" -f scripts/github-notes.awk CHANGELOG.md README.md
