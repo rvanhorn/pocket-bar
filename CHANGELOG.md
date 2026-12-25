@@ -2,11 +2,17 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
+You can now arrange your tray by dragging, open it with a keyboard shortcut and start Pocket Bar when you log in.
+
+**Upgrading from 1.0.0?** [Install this update manually](https://github.com/rvanhorn/pocket-bar/blob/v1.2.0/docs/guide.md#update-an-installed-copy). Your pins and settings carry over.
+
 ### Added
 
-- Drag an icon in the tray to change the order of your apps, or right-click it and choose **Move Left** or **Move Right**.
-- Turn on **Launch at Login** in **Settings › General** to start Pocket Bar when you log in.
-- Record a **Tray Shortcut** in **Settings › General** to open the tray from any app. Move with the arrow keys and press Return to open an app.
+- Drag an icon in the tray to change the order of your apps, or right-click it and choose **Move Left** or **Move Right**. In a vertical strip, choose **Move Up** or **Move Down**.
+- Record a **Tray Shortcut** in **Settings › General** to open the tray from any app. Move with the arrow keys, press Return to open an app or press Escape to close the tray. No shortcut is set until you record one.
+- Turn on **Launch at Login** in **Settings › General** to start Pocket Bar when you log in. If macOS asks for approval, click **Open Login Items…** and allow Pocket Bar.
 
 ## [1.1.1] - 2026-12-25
 
@@ -46,7 +52,8 @@ Pocket Bar can now check for updates and install them when you quit.
 - Connect to Control Center to see hidden icons and keep their shortcuts pinned until you restore the icons.
 - Import Foldbar settings on first launch if you have no existing Pocket Bar settings.
 
-[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/rvanhorn/pocket-bar/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rvanhorn/pocket-bar/releases/tag/v1.0.0
