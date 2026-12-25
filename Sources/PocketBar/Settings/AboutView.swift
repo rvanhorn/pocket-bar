@@ -140,7 +140,7 @@ struct AboutView: View {
   }
 
   private var installHelp: String {
-    if !updates.checks { return "Turn on automatic checks to enable this." }
+    if !updates.checks { return "Turn on Automatic Updates to use this." }
     return updates.installs
       ? "Install updates without asking first." : "Ask before downloading updates."
   }

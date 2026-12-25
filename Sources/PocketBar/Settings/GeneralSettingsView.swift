@@ -44,7 +44,7 @@ struct GeneralSettingsView: View {
         }
       }
       Section {
-        Toggle(isOn: Binding(get: { login.isOn }, set: { login.set($0) })) {
+        HStack(spacing: 8) {
           Label {
             VStack(alignment: .leading, spacing: 2) {
               Text("Launch at Login")
@@ -62,22 +62,12 @@ struct GeneralSettingsView: View {
           } icon: {
             Image(systemName: "power")
           }
-        }.toggleStyle(SettingsSwitchStyle())
-        LabeledContent {
-          HStack(spacing: 8) {
-            Button(action: hotKey.toggleRecording) {
-              Text(shortcutTitle)
-                .foregroundStyle(hotKey.recording == .off ? Color.primary : .accentColor)
-            }.accessibilityLabel("Tray shortcut: \(shortcutTitle)")
-            if hotKey.shortcut != nil && hotKey.recording == .off {
-              Button {
-                hotKey.clear()
-              } label: {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-              }.buttonStyle(.plain).help("Remove shortcut").accessibilityLabel("Remove shortcut")
-            }
-          }
-        } label: {
+          Spacer(minLength: 0)
+          Toggle(
+            "Launch at Login", isOn: Binding(get: { login.isOn }, set: { login.set($0) })
+          ).toggleStyle(SettingsSwitchStyle()).labelsHidden().fixedSize()
+        }
+        HStack(spacing: 8) {
           Label {
             VStack(alignment: .leading, spacing: 2) {
               Text("Tray Shortcut")
@@ -92,6 +82,18 @@ struct GeneralSettingsView: View {
           } icon: {
             Image(systemName: "command")
           }
+          Spacer(minLength: 0)
+          Button(action: hotKey.toggleRecording) {
+            Text(shortcutTitle)
+              .foregroundStyle(hotKey.recording == .off ? Color.primary : .accentColor)
+          }.accessibilityLabel("Tray shortcut: \(shortcutTitle)")
+          if hotKey.shortcut != nil && hotKey.recording == .off {
+            Button {
+              hotKey.clear()
+            } label: {
+              Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+            }.buttonStyle(.plain).help("Remove shortcut").accessibilityLabel("Remove shortcut")
+          }
         }
         Picker(selection: $model.dismissal) {
           ForEach(Dismissal.allCases, id: \.self) { Text($0.title) }
@@ -99,9 +101,11 @@ struct GeneralSettingsView: View {
           Label("Close Tray", systemImage: "clock")
         }
         if model.dismissal == .delay {
-          Stepper(
-            "Close after \(model.dismissalDelaySeconds) \(model.dismissalDelaySeconds == 1 ? "second" : "seconds")",
-            value: $model.dismissalDelaySeconds, in: 1...60)
+          Stepper(value: $model.dismissalDelaySeconds, in: 1...60) {
+            Label(
+              "Close after \(model.dismissalDelaySeconds) \(model.dismissalDelaySeconds == 1 ? "second" : "seconds")",
+              systemImage: "timer")
+          }
         }
       } footer: {
         Text(

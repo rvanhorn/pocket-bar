@@ -19,8 +19,8 @@ struct MenuBarItemsView: View {
             Button {
               selection.query = ""
             } label: {
-              Image(systemName: "xmark.circle.fill")
-            }.buttonStyle(.plain).accessibilityLabel("Clear search")
+              Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+            }.buttonStyle(.plain).help("Clear search").accessibilityLabel("Clear search")
           }
         }
         .padding(.horizontal, 12).frame(height: 32)
@@ -28,11 +28,11 @@ struct MenuBarItemsView: View {
         .overlay(
           RoundedRectangle(cornerRadius: 10).strokeBorder(.separator).allowsHitTesting(false))
         Toggle(
-          "Show inactive apps",
+          "Show Inactive Apps",
           isOn: Binding(
             get: { !model.showsRunningAppsOnly }, set: { model.showsRunningAppsOnly = !$0 }
           )
-        ).toggleStyle(SettingsSwitchStyle())
+        ).toggleStyle(SettingsSwitchStyle()).controlSize(.small)
           .help("Include stopped pins and apps known to Control Center.")
       }
       HStack(spacing: 8) {
@@ -44,13 +44,14 @@ struct MenuBarItemsView: View {
       ScrollView {
         LazyVStack(spacing: 0) {
           ForEach(matches) { app in
-            if app.id != matches.first?.id { Divider().padding(.leading, 56) }
+            if app.id != matches.first?.id { Divider().padding(.leading, 52) }
             appRow(app)
           }
         }
       }
       .background(.background, in: RoundedRectangle(cornerRadius: 12))
       .clipShape(RoundedRectangle(cornerRadius: 12))
+      .overlay(alignment: .bottom) { Divider() }
       .overlay {
         if matches.isEmpty {
           if !selection.query.isEmpty {
@@ -62,14 +63,19 @@ struct MenuBarItemsView: View {
           } else {
             ContentUnavailableView(
               "No Running Apps", systemImage: "square.grid.2x2",
-              description: Text("Turn on Show inactive apps to see saved apps."))
+              description: Text("Turn on Show Inactive Apps to see saved apps."))
           }
         }
       }
       HStack(spacing: 12) {
-        Image(systemName: "menubar.rectangle").font(.title2).foregroundStyle(.tint)
-        Text(selection.menuBarIssue ?? connectionHint)
-          .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        let issue = selection.menuBarIssue
+        Image(systemName: issue == nil ? "menubar.rectangle" : "exclamationmark.triangle.fill")
+          .font(.title2)
+          .foregroundStyle(issue == nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.orange))
+          .frame(width: 24).accessibilityHidden(true)
+        Text(issue ?? connectionHint)
+          .font(.callout).foregroundStyle(issue == nil ? .secondary : .primary)
+          .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 0)
         if !model.isConnected {
           Button(model.visibilityUnavailable ? "Reconnect…" : "Connect…", action: connect)
@@ -79,7 +85,7 @@ struct MenuBarItemsView: View {
           if AppActions.openMenuBarSettings() {
             selection.menuBarIssue = nil
           } else {
-            selection.menuBarIssue = "Open System Settings and choose Menu Bar."
+            selection.menuBarIssue = "That didn’t open. Open System Settings and choose Menu Bar."
           }
         }.help("Open System Settings › Menu Bar")
       }
@@ -106,7 +112,7 @@ struct MenuBarItemsView: View {
     panel.allowedContentTypes = [.propertyList]
     guard panel.runModal() == .OK, let url = panel.url else { return }
     guard url.standardizedFileURL == file.standardizedFileURL else {
-      selection.menuBarIssue = "Choose only \(file.lastPathComponent)."
+      selection.menuBarIssue = "That’s not the right file. Choose \(file.lastPathComponent)."
       return
     }
     model.refreshVisibility(from: url)
