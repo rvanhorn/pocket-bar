@@ -1,10 +1,10 @@
 # Pocket Bar
 
-Pocket Bar puts your favorite apps behind one icon in the macOS menu bar.
-
 <p align="center">
-  <img src="docs/screenshots/tray.png" width="402" alt="Pocket Bar tray with seven app shortcuts and a plus button">
+  <img src="docs/open-graph.png" width="600" alt="Pocket Bar showing six app shortcuts beneath one macOS menu bar icon">
 </p>
+
+Launch your favorite apps or open their menus from one icon in the macOS menu bar.
 
 ## Install Pocket Bar
 
