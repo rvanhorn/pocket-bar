@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: Foldbar
-description: A native macOS tray for opening app menus from one chevron.
+name: Pocket Bar
+description: A native macOS tray for opening apps and their menus from one menu bar icon.
 colors:
   primary: "#007AFF"
   surface: "#F5F5F7"
@@ -23,7 +23,7 @@ components:
 
 ## Overview
 
-The first click shows familiar app icons. The next sends one press to the chosen app. The owner liked [Drop Down](https://getdropdown.app/) on 2026-12-24 and wanted to avoid Thaw’s wait and reappearing icons.
+The first click shows familiar app icons. The next opens the chosen app or its menu. The owner liked [Drop Down](https://getdropdown.app/) on 2026-12-24 and wanted to avoid Thaw’s wait and reappearing icons.
 
 ## Colors
 
@@ -35,11 +35,19 @@ Use macOS text styles. Keep names in the settings list. Give each tray button a 
 
 ## Layout
 
-Anchor the tray to the chevron or the chosen edge of its screen. Give each icon 48 points. Wrap a grid after four columns. Scroll long lists within the screen.
+Anchor the tray to the menu bar icon or the chosen edge of its screen. Let people size tray icons from 20 to 48 points with 14 points between icons. Wrap a grid after four columns. Scroll long lists within the screen.
 
 ## Components
 
-Use the system app icon, a dashed add button and one glass surface. Keep the placement and timing controls in Settings. Use a switch per app and label both columns when Control Center is connected.
+On 2026-12-24 the owner chose the Deep pocket for Pocket Bar. Keep its flat opening and curved base. Fill the pocket and reverse the chevron when the tray opens.
+
+On 2026-12-24 the owner chose rounded tabs with inline icons and labels for General, Menu Bar Items, Panel and About. Keep 14 points above and below the tab bar. Make each tab’s whole rectangle clickable.
+
+On 2026-12-24 the owner asked for one switch for inactive apps and a live tray that stays open during edits. Show editable click actions in General and put app details in About. Label the packaging date Built.
+
+On 2026-12-24 the owner asked to change the tray icon style, glass, transparency and color. Keep the system icons and glass as defaults. Apply transparency to the background alone. When Reduce Transparency is enabled, use an opaque system background.
+
+Keep the dashed add button and the placement and timing controls in Settings. Use a switch per app for tray membership. When Control Center is connected, show the original icon’s visibility as read-only text. Open System Settings › Menu Bar to change it.
 
 ## Motion
 
@@ -47,4 +55,4 @@ Start commands on click. Slide the tray for 140 milliseconds on open. Honor Redu
 
 ## Do’s and don’ts
 
-Show the selected app’s menu through Accessibility. Never move its icon as feedback. Keep permission requests out of the tray until a feature needs access.
+Open the app by default. Use Accessibility for direct menus only when the user opts in for that app. Never move its icon as feedback. Keep permission requests out of the tray until a feature needs access.

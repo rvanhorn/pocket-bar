@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-  name: "Foldbar",
+  name: "PocketBar",
   platforms: [.macOS(.v26)],
   targets: [
-    .executableTarget(name: "Foldbar"),
-    .testTarget(name: "FoldbarTests", dependencies: ["Foldbar"]),
+    .executableTarget(name: "PocketBar"),
+    .testTarget(name: "PocketBarTests", dependencies: ["PocketBar"]),
   ]
 )
