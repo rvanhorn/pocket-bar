@@ -12,11 +12,22 @@ Pinning an app leaves its original icon alone. Opening apps needs no control per
 
 Pocket Bar requires **macOS 26 or later**. Direct menus require **macOS 27.3 or later**. See the [changelog](CHANGELOG.md) for release notes.
 
-1. On an Apple silicon Mac, download the ZIP from the [latest Pocket Bar release](https://github.com/rvanhorn/pocket-bar/releases/latest).
-2. Unzip the archive and move **Pocket Bar.app** to Applications.
-3. Open Pocket Bar and look for the pocket icon in the menu bar. There is no Dock icon.
+On an Apple silicon Mac, download the ZIP from the [latest Pocket Bar release](https://github.com/rvanhorn/pocket-bar/releases/latest). You can also [build from source](#build-from-source).
 
-The download is ad hoc signed and has no Apple notarization. macOS may block it on first launch. You can build from source instead.
+### Open Pocket Bar for the first time
+
+Apple hasn’t notarized Pocket Bar. Only continue if you trust your download from [Pocket Bar’s GitHub releases](https://github.com/rvanhorn/pocket-bar/releases). If macOS says the app is damaged or will harm your Mac, stop.
+
+Unzip the download, move **Pocket Bar.app** to Applications and open it. Look for the pocket icon in the menu bar. There is no Dock icon.
+
+If macOS says **Apple could not verify “Pocket Bar” is free of malware**, follow these steps.
+
+1. Click **Done** in the warning.
+2. Open **System Settings › Privacy & Security** and scroll down to **Security**.
+3. Click **Open Anyway** next to Pocket Bar. If the button is missing, try opening Pocket Bar again, then return to **Privacy & Security**.
+4. Confirm that you want to open Pocket Bar and authenticate if prompted.
+
+macOS remembers [this exception](https://support.apple.com/en-us/102445) for that copy of Pocket Bar.
 
 ## Build from source
 

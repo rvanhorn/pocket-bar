@@ -27,7 +27,8 @@ jobs:
           fi
           mkdir -p .build/archive
           make notes > ".build/archive/PocketBar-$version-arm64.md"
-          cat ".build/archive/PocketBar-$version-arm64.md" >> "$GITHUB_STEP_SUMMARY"
+          make github-notes > .build/archive/github-notes.md
+          cat .build/archive/github-notes.md >> "$GITHUB_STEP_SUMMARY"
       - name: Build, check and archive Pocket Bar
         run: make archive
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -77,4 +78,4 @@ jobs:
           grep -q '<!-- sparkle-signatures:' dist/appcast.xml
           xmllint --xpath "/rss/channel/item/enclosure[@url='$url']/@*[local-name()='edSignature' and string-length(.) > 0]" dist/appcast.xml
           gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "Pocket Bar $version" \
-            --notes-file "dist/$archive.md" "dist/$archive.zip" dist/appcast.xml
+            --notes-file dist/github-notes.md "dist/$archive.zip" dist/appcast.xml
