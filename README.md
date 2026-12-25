@@ -12,7 +12,7 @@ Pinning an app leaves its original icon alone. Opening apps needs no control per
 
 Pocket Bar requires **macOS 26 or later**. Direct menus require **macOS 27.3 or later**. See the [changelog](CHANGELOG.md) for release notes.
 
-1. On an Apple silicon Mac, download `PocketBar-1.0.0-arm64.zip` from [GitHub Releases](https://github.com/rvanhorn/pocket-bar/releases/tag/v1.0.0).
+1. On an Apple silicon Mac, [download Pocket Bar 1.1.0](https://github.com/rvanhorn/pocket-bar/releases/download/v1.1.0/PocketBar-1.1.0-arm64.zip).
 2. Unzip the archive and move **Pocket Bar.app** to Applications.
 3. Open Pocket Bar and look for the pocket icon in the menu bar. There is no Dock icon.
 
@@ -20,7 +20,7 @@ The download is ad hoc signed and has no Apple notarization. macOS may block it 
 
 ## Build from source
 
-Building requires **Swift 6.2 or later** and the **macOS 27.3 SDK or later**. The development build uses SwiftUI, AppKit and [Sparkle](https://sparkle-project.org/) for updates. Swift Package Manager downloads the pinned framework on the first build.
+Building requires **Swift 6.2 or later** and the **macOS 27.3 SDK or later**. Pocket Bar uses SwiftUI and AppKit, with [Sparkle](https://sparkle-project.org/) for updates. Swift Package Manager downloads the pinned framework on the first build.
 
 ```sh
 git clone https://github.com/rvanhorn/pocket-bar.git
@@ -33,7 +33,7 @@ To keep the app outside the build folder, quit Pocket Bar and copy `.build/Pocke
 
 ## Update an installed copy
 
-**From 1.0.0**, download the [latest release](https://github.com/rvanhorn/pocket-bar/releases/latest) when a newer version is available. Quit Pocket Bar and replace the app in the same folder. Reopen it and check **Settings › About** for the new version.
+**Upgrading from 1.0.0 requires one manual update.** Download the ZIP from the [1.1.0 release](https://github.com/rvanhorn/pocket-bar/releases/tag/v1.1.0) and unzip it. Quit Pocket Bar and replace the app in the same folder. Reopen it and confirm **Settings › About** shows **1.1.0 (3)**.
 
 **Starting with 1.1.0**, right-click the pocket icon and choose **Check for Updates…**. Pocket Bar reads the signed update list from the latest stable GitHub release and verifies the download before unpacking it. Sparkle asks about automatic checks on the second launch unless you already chose a setting.
 
@@ -41,9 +41,9 @@ Right-click the icon and open **Automatic Updates** to change that choice.
 
 - **Off** leaves checks to you.
 - **Check Only** tells you when a new version is available. Right-click the pocket icon and choose **Update to** followed by the version to bring the update window forward.
-- **Download and Install** lets Sparkle download and install updates automatically.
+- **Download and Install** lets Sparkle download updates in the background and install them when you quit.
 
-If an update fails, use the manual steps above. After an upgrade, check Accessibility access again if you use direct menus.
+If an update fails, follow the manual steps above using the [latest release](https://github.com/rvanhorn/pocket-bar/releases/latest). After an upgrade, check Accessibility access again if you use direct menus.
 
 Pocket Bar keeps your ordered pins, direct-menu choices, appearance, timing and Control Center bookmark under the bundle identifier `local.pocketbar.PocketBar`.
 
