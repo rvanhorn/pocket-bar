@@ -10,7 +10,7 @@ app:
 	cp Info.plist "$(APP)"/Contents/
 	plutil -insert PocketBarBuildTime -integer $(shell date +%s) "$(APP)"/Contents/Info.plist
 	cp .build/release/PocketBar "$(APP)"/Contents/MacOS/
-	cp AppIcon.icns "$(APP)"/Contents/Resources/
+	cp AppIcon.icns AboutTray.png "$(APP)"/Contents/Resources/
 	ditto .build/release/Sparkle.framework "$(APP)"/Contents/Frameworks/Sparkle.framework
 	cp $(SPARKLE)/LICENSE "$(APP)"/Contents/Resources/Sparkle-LICENSE.txt
 	codesign --force --sign - "$(APP)"

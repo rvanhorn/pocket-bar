@@ -27,6 +27,7 @@ final class SettingsSelection {
 struct SettingsView: View {
   let model: AppPreferences
   @Bindable var selection: SettingsSelection
+  let updates: UpdateSettings
   let enableMenu: (AppItem) -> Void
   let preview: () -> Void
   let refreshPreview: (Bool) -> Void
@@ -71,7 +72,7 @@ struct SettingsView: View {
         case .general:
           GeneralSettingsView(model: model, selection: selection, enableMenu: enableMenu)
         case .panel: EmptyView()
-        case .about: AboutView()
+        case .about: AboutView(updates: updates)
         }
       }
       .transaction(value: selection.page) { transaction in
@@ -83,7 +84,8 @@ struct SettingsView: View {
       Divider()
       HStack(spacing: 12) {
         if selection.page == .about {
-          Button("Quit Pocket Bar") { NSApp.terminate(nil) }.buttonStyle(.borderless)
+          Button("Quit Pocket Bar") { NSApp.terminate(nil) }
+            .buttonStyle(.plain).foregroundStyle(.tint)
         } else if selection.page != .general {
           Text(
             "\(model.tray.count) of \(model.pinned.count) \(model.pinned.count == 1 ? "pin" : "pins") shown"
@@ -94,7 +96,15 @@ struct SettingsView: View {
         if selection.previewing {
           Button(action: preview) { Label("Stop Preview", systemImage: "stop.fill") }
             .buttonStyle(.bordered).controlSize(.large).keyboardShortcut(.cancelAction)
-        } else if selection.page != .about {
+        }
+        if selection.page == .about {
+          Link(destination: URL(string: "https://github.com/rvanhorn/pocket-bar")!) {
+            HStack(spacing: 6) {
+              Text("rvanhorn/pocket-bar")
+              Image(systemName: "arrow.up.right")
+            }
+          }
+        } else if !selection.previewing {
           Button(action: preview) { Label("Preview Tray", systemImage: "eye") }
             .buttonStyle(.borderedProminent).controlSize(.large)
         }

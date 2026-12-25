@@ -189,7 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   private func installSettingsView() {
     let view = SettingsView(
-      model: model, selection: selection,
+      model: model, selection: selection, updates: UpdateSettings(updater: updates.updater),
       enableMenu: { [weak self] app in self?.actions.requestMenu(app) },
       preview: { [weak self] in
         guard let self else { return }

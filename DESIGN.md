@@ -45,6 +45,8 @@ On 2026-12-24 the owner chose rounded tabs with inline icons and labels for Gene
 
 On 2026-12-24 the owner asked for one switch for inactive apps and a live tray that stays open during edits. Show editable click actions in General and put app details in About. Label the packaging date Built.
 
+On 2026-12-25 the owner chose B for About to fill the empty space and make updates easy to control. Put a tray illustration beside the app details, then a manual check button and separate switches for automatic checks and installation.
+
 On 2026-12-24 the owner asked to change the tray icon style, glass, transparency and color. Keep the system icons and glass as defaults. Apply transparency to the background alone. When Reduce Transparency is enabled, use an opaque system background.
 
 Keep the dashed add button and the placement and timing controls in Settings. Use a switch per app for tray membership. When Control Center is connected, show the original icon’s visibility as read-only text. Open System Settings › Menu Bar to change it.
