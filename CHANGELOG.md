@@ -2,11 +2,19 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-25
+
+Pocket Bar now explains how to finish setting up a direct menu and what to do when an app’s menu won’t open.
+
+### Changed
+
+- If an app still needs access after you request a direct menu, Pocket Bar shows the remaining steps and a button to open System Settings.
+- If Pocket Bar can’t press an app’s menu bar icon, choose **Menu Bar Settings…** to show the original icon. This replaces the **Open App** button in that message.
+- The [guide](https://github.com/rvanhorn/pocket-bar/blob/v1.2.1/docs/guide.md) now covers dragging icons, the tray shortcut and **Launch at Login**.
+
 ## [1.2.0] - 2026-12-25
 
 You can now arrange your tray by dragging, open it with a keyboard shortcut and start Pocket Bar when you log in.
-
-**Upgrading from 1.0.0?** [Install this update manually](https://github.com/rvanhorn/pocket-bar/blob/v1.2.0/docs/guide.md#update-an-installed-copy). Your pins and settings carry over.
 
 ### Added
 
@@ -52,7 +60,8 @@ Pocket Bar can now check for updates and install them when you quit.
 - Connect to Control Center to see hidden icons and keep their shortcuts pinned until you restore the icons.
 - Import Foldbar settings on first launch if you have no existing Pocket Bar settings.
 
-[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/rvanhorn/pocket-bar/compare/v1.0.0...v1.1.0
