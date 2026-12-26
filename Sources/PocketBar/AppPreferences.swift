@@ -30,12 +30,13 @@ enum Placement: String, CaseIterable {
   }
 }
 
-enum Arrangement: CaseIterable {
-  case strip, horizontalGrid, verticalGrid
+enum Arrangement: String, CaseIterable {
+  case horizontalSingle, verticalSingle, horizontalGrid, verticalGrid
 
   var title: LocalizedStringKey {
     switch self {
-    case .strip: "Strip"
+    case .horizontalSingle: "Horizontal Single"
+    case .verticalSingle: "Vertical Single"
     case .horizontalGrid: "Horizontal Grid"
     case .verticalGrid: "Vertical Grid"
     }
@@ -66,12 +67,9 @@ final class AppPreferences {
   }
   var slidesIntoPlace: Bool { didSet { defaults.set(slidesIntoPlace, forKey: "slide") } }
   var arrangement: Arrangement {
-    didSet {
-      defaults.set(usesGridLayout, forKey: "grid")
-      defaults.set(arrangement == .verticalGrid, forKey: "verticalGrid")
-    }
+    didSet { defaults.set(arrangement.rawValue, forKey: "arrangement") }
   }
-  var usesGridLayout: Bool { arrangement != .strip }
+  var usesGridLayout: Bool { arrangement == .horizontalGrid || arrangement == .verticalGrid }
   var showsRunningAppsOnly: Bool {
     didSet { defaults.set(showsRunningAppsOnly, forKey: "activeOnly") }
   }
@@ -104,8 +102,9 @@ final class AppPreferences {
   init(defaults: UserDefaults, legacy: [String: Any] = [:]) {
     self.defaults = defaults
     let keys = [
-      "pinned", "directMenus", "placement", "dismissal", "seconds", "slide", "grid", "activeOnly",
-      "iconSize", "monochrome", "trayMaterial", "transparency", "trayTint", "symbol", "menuBarFile",
+      "pinned", "directMenus", "placement", "dismissal", "seconds", "slide", "grid", "arrangement",
+      "activeOnly", "iconSize", "monochrome", "trayMaterial", "transparency", "trayTint", "symbol",
+      "menuBarFile",
     ]
     if !legacy.isEmpty && keys.allSatisfy({ defaults.object(forKey: $0) == nil }) {
       for key in keys {
@@ -113,13 +112,25 @@ final class AppPreferences {
       }
     }
     let settings = defaults
-    placement = Placement(rawValue: settings.string(forKey: "placement") ?? "") ?? .below
+    let placement = Placement(rawValue: settings.string(forKey: "placement") ?? "") ?? .below
+    self.placement = placement
     dismissal = Dismissal(rawValue: settings.string(forKey: "dismissal") ?? "") ?? .outside
     dismissalDelaySeconds = min(60, max(1, settings.object(forKey: "seconds") as? Int ?? 3))
     slidesIntoPlace = settings.object(forKey: "slide") as? Bool ?? true
-    arrangement =
-      !settings.bool(forKey: "grid")
-      ? .strip : settings.bool(forKey: "verticalGrid") ? .verticalGrid : .horizontalGrid
+    if let saved = Arrangement(rawValue: settings.string(forKey: "arrangement") ?? "") {
+      arrangement = saved
+    } else {
+      // Version 1.2.1 and earlier saved two switches and ran a strip vertically at an edge. Save the
+      // result now, so that a later change of placement cannot change it.
+      let earlier: Arrangement =
+        if settings.bool(forKey: "grid") {
+          settings.bool(forKey: "verticalGrid") ? .verticalGrid : .horizontalGrid
+        } else {
+          placement == .left || placement == .right ? .verticalSingle : .horizontalSingle
+        }
+      arrangement = earlier
+      defaults.set(earlier.rawValue, forKey: "arrangement")
+    }
     showsRunningAppsOnly = settings.object(forKey: "activeOnly") as? Bool ?? true
     iconSize = min(48, max(20, settings.object(forKey: "iconSize") as? Double ?? 32))
     usesMonochromeIcons = settings.bool(forKey: "monochrome")

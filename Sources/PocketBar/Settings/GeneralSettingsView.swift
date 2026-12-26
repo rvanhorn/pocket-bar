@@ -25,18 +25,7 @@ struct GeneralSettingsView: View {
                 Text(symbol.title).font(.body.weight(.medium))
               }
               .frame(maxWidth: .infinity).padding(.vertical, 8)
-              .foregroundStyle(chosen ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-              .background(
-                chosen ? Color.accentColor.opacity(0.08) : .clear,
-                in: RoundedRectangle(cornerRadius: 12)
-              )
-              .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                  .strokeBorder(
-                    chosen ? Color.accentColor : Color.secondary.opacity(0.25),
-                    lineWidth: chosen ? 2 : 1)
-              )
-              .contentShape(Rectangle())
+              .settingsTile(chosen: chosen)
             }.buttonStyle(.plain)
               .accessibilityLabel(Text(symbol.title))
               .accessibilityAddTraits(chosen ? .isSelected : [])

@@ -10,8 +10,23 @@ struct PanelSettingsView: View {
         Picker("Open Tray", selection: $model.placement) {
           ForEach(Placement.allCases, id: \.self) { Text($0.title) }
         }
-        Picker("Arrangement", selection: $model.arrangement) {
-          ForEach(Arrangement.allCases, id: \.self) { Text($0.title) }
+        HStack(spacing: 8) {
+          VStack(alignment: .leading, spacing: 2) {
+            Text("Arrangement")
+            Text(arrangementHint).font(.callout).foregroundStyle(.secondary)
+          }.accessibilityElement(children: .combine)
+          Spacer(minLength: 0)
+          ForEach(Arrangement.allCases, id: \.self) { arrangement in
+            let chosen = model.arrangement == arrangement
+            Button {
+              model.arrangement = arrangement
+            } label: {
+              drawing(of: arrangement).frame(width: 56, height: 56).settingsTile(chosen: chosen)
+            }.buttonStyle(.plain)
+              .help(Text(arrangement.title))
+              .accessibilityLabel(Text(arrangement.title))
+              .accessibilityAddTraits(chosen ? .isSelected : [])
+          }
         }
         Toggle("Slide Into Place", isOn: $model.slidesIntoPlace).toggleStyle(SettingsSwitchStyle())
         Picker("Icon Style", selection: $model.usesMonochromeIcons) {
@@ -57,5 +72,35 @@ struct PanelSettingsView: View {
         }
       }.disabled(reduceTransparency)
     }.formStyle(.grouped)
+  }
+
+  private var arrangementHint: LocalizedStringKey {
+    switch model.arrangement {
+    case .horizontalSingle: "Horizontal Single: one row"
+    case .verticalSingle: "Vertical Single: one column"
+    case .horizontalGrid: "Horizontal Grid: rows of four"
+    case .verticalGrid: "Vertical Grid: columns of four"
+    }
+  }
+
+  /// Six icons, placed by the same math as the tray.
+  private func drawing(of arrangement: Arrangement) -> some View {
+    let line =
+      switch arrangement {
+      case .horizontalSingle: 6
+      case .verticalSingle: 1
+      case .horizontalGrid, .verticalGrid: 4
+      }
+    let grid = TrayGrid(
+      line: line, count: 6, pitch: 7, fillsColumns: arrangement == .verticalGrid)
+    let end = grid.center(of: 5)
+    let corner = grid.center(of: line - 1)
+    return ZStack {
+      ForEach(0..<6, id: \.self) { slot in
+        RoundedRectangle(cornerRadius: 1.5).frame(width: 4, height: 4)
+          .position(grid.center(of: slot))
+      }
+    }.frame(
+      width: max(end.x, corner.x) + grid.pitch / 2, height: max(end.y, corner.y) + grid.pitch / 2)
   }
 }

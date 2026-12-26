@@ -41,6 +41,8 @@ Anchor the tray to the menu bar icon or the chosen edge of its screen. Let peopl
 
 On 2026-12-25 the owner asked for a vertical grid beside the horizontal one. The horizontal grid fills rows of four and grows down. The vertical grid fills columns of four and grows sideways.
 
+On 2026-12-25 the owner picked the one-row Arrangement control from four designs and asked for four choices: horizontal single, vertical single, horizontal grid and vertical grid. Draw each choice as six dots in a 56-point tile, and name the chosen one under the label. The screen edge no longer turns a single row into a column.
+
 ## Components
 
 On 2026-12-24 the owner chose the Deep pocket for Pocket Bar. Keep its flat opening and curved base. Fill the pocket and reverse the chevron when the tray opens.

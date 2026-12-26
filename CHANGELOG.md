@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Choose **Vertical Single** to stack your apps in one column anywhere on the screen. Earlier versions did this only at the left or right edge.
+
+### Changed
+
+- **Arrangement** in **Settings › Panel** shows a small drawing of each of its four layouts. **Strip** is now called **Horizontal Single** and stays in a row at the left or right edge. If your strip was already at an edge, it becomes **Vertical Single** and looks the same.
+
 ## [1.2.1] - 2026-12-25
 
 You can now arrange your tray in a vertical grid. Pocket Bar also explains how to finish setting up a direct menu and what to do when an app’s menu won’t open.

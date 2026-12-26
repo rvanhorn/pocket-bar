@@ -70,12 +70,11 @@ final class TrayPanelController: NSObject, NSWindowDelegate {
         x: screen.visibleFrame.midX - anchor.width / 2, y: screen.visibleFrame.maxY)
     }
     let frame = screen.visibleFrame.insetBy(dx: 8, dy: 8)
-    let edge = model.placement == .left || model.placement == .right
     let maxRows = max(1, Int((frame.height - 20) / model.pitch))
     let maxColumns = max(1, Int((frame.width - 20) / model.pitch))
     let fillsColumns = model.arrangement == .verticalGrid
     let layout = TrayLayout(
-      lineLimit: model.usesGridLayout ? 4 : (edge ? 1 : maxColumns),
+      lineLimit: model.usesGridLayout ? 4 : model.arrangement == .verticalSingle ? 1 : maxColumns,
       maxLines: fillsColumns ? maxColumns : maxRows, fillsColumns: fillsColumns)
     let icons = layout.size(of: layout.grid(count: model.tray.count, pitch: model.pitch))
     let size = NSSize(width: icons.width + 20, height: icons.height + 20)
