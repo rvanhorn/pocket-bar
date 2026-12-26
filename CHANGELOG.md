@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-25
+
+You can now choose your tray’s layout from four small drawings, including a new single column.
+
 ### Added
 
 - Choose **Vertical Single** to stack your apps in one column anywhere on the screen. Earlier versions did this only at the left or right edge.
@@ -73,7 +77,8 @@ Pocket Bar can now check for updates and install them when you quit.
 - Connect to Control Center to see hidden icons and keep their shortcuts pinned until you restore the icons.
 - Import Foldbar settings on first launch if you have no existing Pocket Bar settings.
 
-[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/rvanhorn/pocket-bar/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/rvanhorn/pocket-bar/compare/v1.1.0...v1.1.1
